@@ -75,6 +75,44 @@ def total_score(drift, worst, recovery=FORMAL_OTHER['recovery'],
     return drift + worst + recovery + stability + resource
 
 
+
+# ---- 2026-11-29 官方公告新增：恢复速度 / 稳定性 --------------------------------
+def recovery_event_points(stages_after_drift, pre_drift, task):
+    """Official event score: first k with A>=0.9*pre or B/C<=pre/0.9 -> 5/k."""
+    for k, value in enumerate(stages_after_drift, 1):
+        if task == 'A':
+            recovered = value >= 0.9 * pre_drift
+        else:
+            recovered = value <= pre_drift / 0.9
+        if recovered:
+            return 5.0 / k
+    return 0.0
+
+
+def recovery_package(event_scores):
+    """Each package: average its events; a package with no event gets 5."""
+    return sum(event_scores) / len(event_scores) if event_scores else 5.0
+
+
+def recovery_total(package_events):
+    """package_events: list of lists (A, B, C); equal weight over three packages."""
+    return sum(recovery_package(p) for p in package_events) / 3.0
+
+
+def stability_batch_points(retention):
+    """5 * clip(retention / 0.95)."""
+    return 5.0 * clip01(retention / 0.95)
+
+
+def stability_package(batch_scores):
+    return sum(batch_scores) / len(batch_scores) if batch_scores else 5.0
+
+
+def stability_total(package_batches):
+    """package_batches: list of lists of per-batch 0..5 scores (A, B, C)."""
+    return sum(stability_package(p) for p in package_batches) / 3.0
+
+
 def composite_gain(gains):
     """三包等权，保留负值。"""
     return sum(gains) / 3.0

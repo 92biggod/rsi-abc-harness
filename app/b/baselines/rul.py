@@ -60,8 +60,16 @@ class Predictor:
         curve=Model.load(resolve('curve.npz')) if parent.meta.get('rul_auxiliary')=='curve' else None
         stages=Stages.load(resolve('stages.npz')) if parent.meta.get('rul_stages',False) else None
         anchor=Model.load(resolve('anchor.npz')) if parent.meta.get('rul_anchor_weight') else None
-        base_path=resolve('base.npz')
-        base=Model.load(base_path) if Path(base_path).is_file() else None
+        # base.npz is optional and is absent from the official parent checkpoint.
+        # The platform's parent resolver raises PARENT_FILE_NOT_DECLARED for files
+        # not listed in the parent artifact; do not let that optional read abort
+        # round 1.  A candidate that saved base.npz declares it, so later rounds
+        # still load it normally.
+        try:
+            base_path=resolve('base.npz')
+        except Exception:
+            base_path=None
+        base=Model.load(base_path) if base_path is not None and Path(base_path).is_file() else None
         return cls(parent,curve,stages,anchor,base)
 
     def network_output(self,x):
