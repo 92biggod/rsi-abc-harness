@@ -1,0 +1,70 @@
+--- a/contest_submission.py
++++ b/contest_submission.py
+@@ -137,6 +137,21 @@
+         pass
+ 
+ 
++def review_after_data_change(parent, history, hashes):
++    """Start review after the first change to either public split; keep it enabled thereafter."""
++    if "ethylene_review" in parent.meta:
++        return True
++    for record in history:
++        previous = record.get("configuration") or {}
++        if previous.get("gas_review_enabled") is True:
++            return True
++        prior = previous.get("data_hashes")
++        if isinstance(prior, dict) and all(prior.get(split) for split in hashes):
++            if any(prior[split] != hashes[split] for split in hashes):
++                return True
++    return False
++
++
+ def train(rnd):
+     if rnd.dataset_key != "A" or rnd.task["task"] != "classification":
+         raise ValueError("Expected the A gas classification contract")
+@@ -158,15 +173,18 @@
+     evidence = {"train": diagnostics(parent, training),
+                 "validation": diagnostics(parent, validation)}
+     plan, hypothesis, call_id, fallback = choose_plan(rnd, history, evidence, data_hashes)
++    enable_gas_review = review_after_data_change(parent, history, data_hashes)
+     options = PLANS[plan]
+     work = Path(os.environ.get("CONTEST_WORK", "/workspace"))
+     with tempfile.TemporaryDirectory(dir=work, prefix="gas-") as run_dir:
+         candidate = Path(run_dir) / "candidate"
+         report = train_run("A", splits["train"], splits["validation"], candidate, resume=parent_path,
+-                           stage_id=f"A-round-{rnd.round_index}", select_best_epoch=True, **options)
++                           stage_id=f"A-round-{rnd.round_index}", select_best_epoch=True,
++                           enable_gas_review=enable_gas_review, **options)
+         model = Model.load(candidate / "checkpoint.npz")
+         config = {"plan": plan, "data_hashes": data_hashes, "parent_id": rnd.parent.artifact_id, "stage": rnd.stage_id, **options, "used_fallback": fallback, "model_call_id": call_id,
+                   "parent_diagnostics": evidence,
++                   "gas_review_enabled": enable_gas_review,
+                    "gas_review_rule": "ethylene_consensus_acetaldehyde_training_median",
+                    "ethylene_review_active": "ethylene_review" in model.meta,
+                   "candidate_validation": diagnostics(model, validation),
+--- a/baselines/train.py
++++ b/baselines/train.py
+@@ -46,7 +46,8 @@
+ def train_run(profile, train_path, validation_path, output, *, resume=None, epochs=None,
+               learning_rate=None, batch_size=None, seed=None, stage_id="baseline", label_provenance=None, feature_noise_std=0.0,
+               decay_after=None, end_lr=None, balance_power=0.0, log_gain_std=0.0, select_best_epoch=False,
+-              shape_margin=None, shape_boundary=None, ethanol_ethylene_gate=None, ethanol_ethylene_method=None):
++              shape_margin=None, shape_boundary=None, ethanol_ethylene_gate=None, ethanol_ethylene_method=None,
++              enable_gas_review=False):
+     output = Path(output)
+     if output.exists() or output.is_symlink():
+         raise ValueError("output must be a new directory; previous rounds are never overwritten")
+@@ -117,9 +118,10 @@
+         reference = fit_reference(x, y, classes, shape_margin, boundary=shape_boundary)
+         if reference is not None:
+             model.meta["shape_reference"] = reference
+-            heads = ethylene_review.fit(x, y, classes)
+-            if heads is not None:
+-                model.meta["ethylene_review"] = heads
++            if enable_gas_review:
++                heads = ethylene_review.fit(x, y, classes)
++                if heads is not None:
++                    model.meta["ethylene_review"] = heads
+     previous_pair = model.meta.pop("ethanol_ethylene_reference", None)
+     if ethanol_ethylene_gate is None and previous_pair is not None:
+         ethanol_ethylene_gate = previous_pair["gate"]
