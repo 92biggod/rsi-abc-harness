@@ -5,3 +5,6 @@ evidence/gbdt/*.json -text
 evidence/gbdt/*.log -text
 # A 组自检输出是镜像内实跑的原样输出
 evidence/a/*.out -text
+
+# 镜像源码按字节保真：与 evidence/source-sha256.json 逐字节对齐，不做行尾转换
+app/** -text

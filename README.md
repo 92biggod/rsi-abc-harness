@@ -1,16 +1,16 @@
-# 三任务工业预测 Harness（0.4.7a-gbdt-w005b）
+# 三任务工业预测 Harness（0.4.16-agt）
 
-本仓库对应参赛镜像 `zhixun-abc:0.4.7a-gbdt-w005b`：一个 Linux/amd64 镜像同时承接 **A**（六类气体识别）、
+本仓库对应参赛镜像 `zhixun-abc:0.4.16-agt`：一个 Linux/amd64 镜像同时承接 **A**（六类气体识别）、
 **B**（轴承剩余寿命）、**C**（C-MAPSS 涡扇发动机剩余寿命）。三项任务都从平台下发的父检查点续训，
 镜像内不携带任何预训练权重。
 
 - 官方 Harness SDK：`1.0.5`
 - 运行时依赖：`numpy==2.5.5`、`swanlab==0.10.6`（实验记录，离线落盘）
-- 提交镜像 `harness.tar`：85,788,160 字节，SHA-256 `8fee7a1b5c03355d6788ff90526f6c9f65a298cb4f786e0a6e63f7f9d5405d1e`
-- 源码清单：[evidence/source-sha256.json](evidence/source-sha256.json)，34 个文件，全部与镜像内文件逐字节一致
+- 提交镜像 `harness.tar`：85,764,608 字节，SHA-256 `7dda153cc47f990a37cb93742ed075704e0a2f6e9410cc6eeddbf1e294286d3e`
+- 源码清单：[evidence/source-sha256.json](evidence/source-sha256.json)，30 个文件，全部与镜像内文件逐字节一致
 
 > **本版与 0.4.2 的关系**：0.4.2 有完整的平台回执；本版在 0.4.2 之上换掉了 **B 的推理头**、
-> 把 **A 升级到 0.4.15**（逐类护栏 + epoch 级筛选 + 作用域隔离），**C 一个字没改**。
+> 把 **A 的决策层回到 0.4.2 内核并加了一条冻结分支**，**C 一个字没改**。
 > 本版尚未取得平台回执，B 与 A 的变化只有本地证据。
 > 下面把「平台回执」与「本地验证」分开列，不混写。
 >
@@ -20,30 +20,32 @@
 > w005b 把 `single.py` 改为走 `model.predict()`：实测 `single.build` 由 200.0（父 0 次）变为 195.0（父 1 次），
 > `w=0` 时仍短路为 200.0（父 0 次）。源码清单同步更新（`single.py` 哈希 `cd9ed79a…`）。
 >
-> **A 的版本溯源**：包内 A 是 **0.4.15**（`contest_submission.py` 749 行、`baselines/train.py`
-> 354 行、含 `baselines/guard.py`、三份测试合计 184 条）。相对 0.4.9 的关键差别有三处：
-> ① 采纳判定拆成纯函数 `decide_adoption(beats, train_eligible, guard_passed)` 三层与，**无旁路**；
-> ② 训练期新增 epoch 级护栏，只在「通过逐类护栏」的 epoch 里选 Macro-F1 最高者，而不是全局最高；
-> ③ 连续否决的计数按「同阶段 + 同父模型 + 同数据指纹」隔离，**0.4.9 里那个 2 轮后强制放行的熔断已删除**。
+> **A 的版本溯源**：包内 A 是 **0.4.16**（`contest_submission.py` 455 行、`baselines/train.py`
+> 235 行），`app/a/baselines/` 的 7 个文件与 0.4.2 **逐字节相同**，0.4.15 新增的 `guard.py`
+> 与三份测试已移除。也就是说：A 的训练代码就是正式测评版，**只换了提交层的决策**——
+> 第 7 轮起冻结主干、只用最新批次的甲苯标注重拟一个门控，并与常规续训候选在当轮验证集上比优；
+> 另加一条“每轮强制乙醇/乙烯逻辑回归复核”。三处都可用环境变量关掉，关掉后与 0.4.2 走同一条代码路径。
 
 ## 仓库结构
 
 ```
 rsi-abc-harness-gbdt/
-├── app/                          三任务实现，34 个文件，与镜像逐字节一致
+├── app/                          三任务实现，30 个文件，与镜像逐字节一致
 │   ├── harness.py                入口（平台调用 describe / train / predict）
 │   ├── contest_submission.py     任务分发
-│   ├── a/                        A：气体识别（0.4.15；含 guard.py 与三份测试，184 条）
+│   ├── a/                        A：气体识别（0.4.16；7 个 baselines 与 0.4.2 相同）
 │   ├── b/                        B：轴承 RUL（含 baselines/gbdt.py）
 │   └── c/                        C：发动机 RUL
 ├── Dockerfile                    只 COPY app/，文档不进镜像
-├── sdk/                          SDK 放置处，contest-harness-sdk-*.tar.gz 不入库
+├── sdk/                          SDK 放置处，contest-harness-sdk-*.tar.gz 不入库（构建前从平台下载）
 ├── evidence/
 │   ├── receipts/                 平台回执原件（v5 对照 / v7 交付），可直接复算
-│   ├── a/                        A 护栏：判据、epoch 筛选、容器验证、四份测试输出留档
+│   ├── a/                        A 0.4.16：开关、门控、容器实测与失败边界
 │   ├── gbdt/                     B 的 GBDT：公开验证、九折、两切分回放与复现脚本
-│   ├── source-sha256.json        34 个源码文件的摘要（与镜像逐字节一致）
+│   ├── source-sha256.json        30 个源码文件的摘要（与镜像逐字节一致）
 │   └── b-preliminary-runs-2026-11-24_11-27.csv   B 组前期实验的离线导出
+├── README-0.4.16.md              本版自述（开关 / 哈希 / 构建）
+├── A-0.4.16.diff                 正式版 A → 本版 A 的 unified diff（+211 / −10）
 ├── README.md                     本文
 ├── TRAINING-RECORD.md            逐轮记录与口径披露
 └── WORK.txt                      参赛说明短版
@@ -75,34 +77,30 @@ v7 回执的任务 CPU 用量为 A 1,094.4 秒、B 430.9 秒、C 2,059.8 秒。�
 
 | 组 | 改动 | 依据 |
 |---|---|---|
-| A | 升级到 0.4.15：采纳层逐类护栏（健康类单轮跌幅上限 `min(0.10, 0.10 × 父值)`）+ **训练期 epoch 级筛选**（只在合格 epoch 里选最高 Macro-F1）+ 连续否决按「阶段/父模型/数据指纹」隔离 | 历史上有一轮用 Acetaldehyde、Ethanol 的召回换 Ethanol/Other 的小幅提升，杠杆约 12.5 倍，公开验证从 0.9391 掉到 0.8334；0.4.9 只能整轮拒绝，0.4.15 能在同一轮内改选不崩类的检查点 |
+| A | 决策层回到 0.4.2 内核，另加「第 7 轮起冻结主干 + 甲苯门控」与「强制乙醇/乙烯复核」；训练代码与 0.4.2 逐字节相同 | 0.4.13–0.4.15 的逐类护栏在真实轨迹上把三次净赚的交易全否掉，0.4.15 试运行 A 掉到 0.649；常规续训救甲苯必伤乙醛（0.756→0.284），是 6 类全参数续训的结构性权衡，靠选模只能在同一条曲线上挑点。本版把「救甲苯」与「保旧类」拆开：权重不动，只重拟一个二分类门控，且**只有门控在当轮验证集上严格更高才启用** |
 | B | 推理路径换成「父 MLP + GBDT 头」加权混合：固定 210 棵树、不用验证集早停，预测为 `max(0, 0.95×GBDT(x) + 0.05×父MLP(x))` | 父 MLP 在轴承跨域上泛化不足（681.16），GBDT 对寿命尺度更稳（188.80）；5% 父权重在长寿命轴承上补 GBDT 的过预测，pooled 降到 185.14，且父检查点在每次前向中真实参与 |
 | C | 未改动 | C 的平台指标已优于基线 6.33%，且首轮 200 epoch 上限经 v6/v7 回执验证可复现同一检查点 |
 
-A 的护栏代码在 `app/a/contest_submission.py`，判据抽在 `app/a/baselines/guard.py`
-（采纳检查与 epoch 筛选共用同一份代码）；三份测试随镜像分发，合计 **184 条**：
-`test_class_guard.py`（71）、`test_guard_epoch.py`（37，需挂载公开数据）、`test_plan_choice.py`（76）。
-输出留档在 [evidence/a/](evidence/a/README.md)。B 的 GBDT 实现见
-`app/b/baselines/gbdt.py`（397 行，纯 numpy，无 sklearn 依赖），
+A 的三个开关与门控实现在 `app/a/contest_submission.py`（`A_TOLUENE_GATE` / `A_FREEZE_FROM` /
+`A_ETHANOL_ETHYLENE` / `A_GATE_L2`，默认全开）。本版**没有**随包的 A 测试：0.4.15 那三份测试
+对应的是已删除的 `guard.py` 与 epoch 筛选，留着会指向不存在的实现，所以一并移除；
+A 的验证改为容器内跑真实 SDK 协议，记录见 [evidence/a/](evidence/a/README.md)。
+B 的 GBDT 实现见 `app/b/baselines/gbdt.py`（397 行，纯 numpy，无 sklearn 依赖），
 加权混合在 `app/b/baselines/rul.py` 的 `Predictor.predict`。
 
 逐文件对照 0.4.2（sha256 前 8 位，镜像内比对）：
 
 | 状态 | 文件 | 0.4.2 → 本版 |
 |---|---|---|
-| 改动 | `app/a/contest_submission.py` | `ab7f4ded` → `31726746` |
-| 改动 | `app/a/baselines/train.py` | `61fcee30` → `b9adb760` |
+| 改动 | `app/a/contest_submission.py` | `ab7f4ded` → `cfc6684a`（+211 / −10） |
 | 改动 | `app/b/contest_submission.py` | `a113f7e2` → `85961513` |
 | 改动 | `app/b/baselines/rul.py` | `34f92c0a` → `a46bbfab` |
 | 改动 | `app/b/baselines/single.py` | `d6c38ca3` → `cd9ed79a`（w005b：单快照路径改走 `Predictor.predict`，父权重不再被绕过） |
-| 新增 | `app/a/baselines/guard.py` | —（护栏判据，采纳与 epoch 筛选共用） |
-| 新增 | `app/a/test_class_guard.py` | —（71 条） |
-| 新增 | `app/a/test_guard_epoch.py` | —（37 条） |
-| 新增 | `app/a/test_plan_choice.py` | —（76 条） |
 | 新增 | `app/b/baselines/gbdt.py` | —（397 行） |
-| 未变 | `app/harness.py`、`app/contest_submission.py`、`app/c/contest_submission.py`、A 的其余 `baselines/`、B 的其余 `baselines/` | 逐字节相同 |
+| 新增 | `.dockerignore`、`README-0.4.16.md`、`A-0.4.16.diff` | —（文档与构建卫生，不进镜像） |
+| 未变 | `app/a/baselines/` 全部 7 个文件、`app/harness.py`、`app/contest_submission.py`、`app/c/contest_submission.py`、B 的其余 `baselines/` | 逐字节相同 |
 
-只有 5 个文件有变化、5 个新增，其余 24 个与 0.4.2 逐字节相同。这张表可以直接用
+**A 的训练代码与 0.4.2 一个字节都没变**，变的是提交层的一个文件。这张表可以直接用
 `evidence/source-sha256.json` 与 0.4.2 镜像的 `sha256sum` 复算。
 
 ## 三、B 组当前的把握（本地证据，未经平台验证）
@@ -131,26 +129,31 @@ w=0.05 时 1_4 / 2_4 / 3_4 分别为 138.03 / 133.69 / 189.62，纯 GBDT 为 139
 
 ## 四、A 组当前的把握（本地证据，未经平台验证）
 
+A 用容器内的真实 SDK 协议跑（宿主把上传的候选解开、在公开验证集上真评分，不是空 metrics）：
+
 | 项 | 结果 |
 |---|---|
-| 真实 10 轮反事实回放（平台回执 `fb2c2573` 的逐类召回，采纳层判据） | 10 轮里**只有第 8 轮**从「采纳」翻成「保留」，其余 9 轮决策不变 |
-| 被翻转的第 8 轮 | Macro-F1 是升的（0.776507 → 0.814167），但 Acetaldehyde 0.756→0.284（−0.472）、Ethanol 0.934→0.690（−0.244）；单类损失 / 总分收益 = **12.5 倍** |
-| 容器诚实场景（默认护栏，2 轮） | 父 0.714030 → 候选 **0.911592 采纳**；第 2 轮 0.911592 vs 0.910348 → **保留父模型** |
-| 容器与平台一致性 | 第 1 轮 0.7140297 → 0.9115924，与正式回执**逐位相同**（含逐类召回） |
-| epoch 级筛选 | 只在「通过逐类护栏」的 epoch 里选 Macro-F1 最高者。不触发护栏时与「全局最高」是同一个检查点，本场景两轮结果逐位不变 |
-| 连续否决 | 按「同阶段 + 同父模型 + 同数据指纹」隔离计数，跨条件的历史记录不计入；连续 4 轮被拒时按 `standard → balanced → balanced_gain → gentle` 换方案，**护栏始终不放行** |
-| 测试 | `test_class_guard` 71 条 + `test_guard_epoch` 37 条 + `test_plan_choice` 76 条 = **184 条，全部通过** |
+| 关掉两个开关，第 1 轮 | 候选 **0.911592403968842**，与平台回执 `fb2c2573` 第 1 轮 `0.9115924` **逐位一致** |
+| 默认开，第 1 轮 | 候选 **0.923892**（+0.0123） |
+| 默认开，第 2 轮 | 候选 0.921009 < 父 0.923892 → **保留父模型**（与 0.4.2 的决策相同） |
+| 默认开，第 7 轮（冻结分支） | 门控 **0.576984** vs 常规续训 **0.923892** → **回退常规续训**，流程不报错 |
+| 镜像 / 源码 | `/app` 30 个文件，与源码树 **30/30 逐字节一致** |
 
-A 的护栏是**止损**，不是增益：正常轮次上它的决策与不加护栏完全一致（10 轮里只翻转 1 轮），
-只在候选会拿健康类去换总分时才改变决定。所以 A 的平台分数预期不变，仍以 0.7753 为参照。
+**+0.0123 不是门控带来的**：只关 `A_TOLUENE_GATE`、开着 `A_ETHANOL_ETHYLENE`，第 1 轮还是 0.923892。
+这一分来自“每轮强制乙醇/乙烯逻辑回归复核”。要复现正式版必须**两个开关都关**。
 
-**0.4.9 里的熔断已删除。** 那一版在连续 2 轮被否决后，第 3 轮会强制放行（`bypassed=true`），
-且 `streak` 只按顺序累计、不区分数据阶段与父模型——跨阶段时可能放行本应被拦的候选。
-0.4.15 取消了这条旁路：采纳判定是 `decide_adoption(beats, train_eligible, guard_passed)` 三层与，
-没有任何分支能跳过其中一层；连续否决只用于**改变下一轮试哪个方案**，不用于解除护栏。
-另外，训练报告缺少训练期护栏结论时，本版按「无证据即不可采纳」保守 hold；若是 `train.py`
-因拿不到逐类召回参考而主动降级，则只解除训练期这一层、候选层照常判定，并在回执里标
-`class_guard_degraded=true`。完整判据、边界与容器验证见 [evidence/a/README.md](evidence/a/README.md)。
+**门控在公开包上必输，原因已定位**：公开训练集只有 batch 01（445 行），验证集是 batch 02（1,244 行），
+天然跨批。门控在 batch 01 上训练误伤率 0.54%，换到 batch 02 就把 1,239 个非甲苯里的 85 个推成甲苯，
+Macro-F1 从 0.714030 掉到 0.576984。这是设计时就记录的跨批失效，防护是“只有门控严格更高才选”。
+**所以 0.4.16 的现实预期是：0.4.2 的常规续训 + 强制复核，A 隐藏分在 0.7753 量级，不宣称 0.79。**
+若门控在某轮真的胜出，它是在跨批验证上赢的，那时才可采信。
+
+**为什么不继续用 0.4.15**：它在平台试运行拿到 **A Macro-F1 0.649**，比正式版 0.7753 低 0.126。
+根因是删掉了熔断——训练期护栏每轮判“无合格 epoch”，A 一轮不前进，提交的其实是父模型。
+**为什么不用 0.4.9**：它的逐类护栏在 10 轮回执上只翻转第 8 轮，反事实估算 +0.0743 Macro（总分约 +0.47），
+但那是推演；且它自带 `PATIENCE=2` 熔断，第 10 轮（提交那一轮）仍可能放行一个崩类候选。
+本版不动决策规则，失败时退化的就是 0.4.2 本身，这是它比前两版更可控的地方。
+完整实测、边界与复现命令见 [evidence/a/README.md](evidence/a/README.md)。
 
 ## 五、本地 2 核 / 4 GiB 十轮预检（0.4.2 的既有结论）
 
@@ -186,29 +189,30 @@ sha256 bb5c616081de975d8f932a20cc00fd489e701e7585b69fdb52982bd669a305e6
 构建前请核对 SDK 的 SHA-256。[赛事平台 SDK 1.0.5 下载](https://rsi-index.115.zone/downloads/contest-harness-sdk-1.0.5.tar.gz)
 
 ```sh
-docker build --platform linux/amd64 -t zhixun-abc:0.4.7a-gbdt-w005b .
-docker run --rm --network none zhixun-abc:0.4.7a-gbdt-w005b describe
-docker save -o harness-abc-0.4.7a-gbdt-w005b.tar zhixun-abc:0.4.7a-gbdt-w005b
+docker build --platform linux/amd64 -t zhixun-abc:0.4.16-agt .
+docker run --rm --network none zhixun-abc:0.4.16-agt describe
+docker save -o harness-abc-0.4.16-agt.tar zhixun-abc:0.4.16-agt
 ```
 
 镜像入口为 `/app/harness.py`，分发逻辑在 `app/contest_submission.py`，三个任务的实现分别在
 `app/a/`、`app/b/`、`app/c/`。`Dockerfile` 只 `COPY` 了 `app/` 下的代码，README 等文档不进镜像，
 因此改写文档不会改变镜像内容与 tar 摘要。
 
-镜像内自检（注意 ENTRYPOINT 是 `python3 /app/harness.py`，跑测试必须覆盖 entrypoint）：
+镜像内自检（注意 ENTRYPOINT 是 `python3 /app/harness.py`，跑命令必须覆盖 entrypoint）：
 
 ```sh
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_class_guard.py   # 71 条
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_plan_choice.py   # 76 条
-docker run --rm -w /app/b --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b -c "import contest_submission"
+# 三个任务都能被分发层导入
+docker run --rm -w /app --entrypoint python3 zhixun-abc:0.4.16-agt -c \
+  "import contest_submission as c; print(c.TASKS)"
+# A：开关默认全开，关掉后应与正式版走同一路径
+docker run --rm --entrypoint python3 zhixun-abc:0.4.16-agt -c \
+  "import sys; sys.path.insert(0,'/app/a'); import contest_submission as a; print(a.TOLUENE_GATE, a.FREEZE_FROM, a.REVIEW)"
+# B：加权融合与单快照路径
+docker run --rm -w /app/b --entrypoint python3 zhixun-abc:0.4.16-agt -c "import contest_submission"
 ```
 
-`test_guard_epoch.py`（37 条）需要公开数据，挂载 `packages/A` 并设置 `A_PACKAGES` 后才跑：
-
-```sh
-docker run --rm --user root -e A_PACKAGES=/w/packages/A -v "$PWD":/w \
-  -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_guard_epoch.py
-```
+A 的行为验证要跑真实 SDK 协议（宿主真评分），本地记录与复现命令见
+[evidence/a/README.md](evidence/a/README.md) 第 3、7 节。
 
 ## 七、设计要点
 
@@ -216,9 +220,9 @@ docker run --rm --user root -e A_PACKAGES=/w/packages/A -v "$PWD":/w \
 |---|---|
 | B 保留父 MLP 并让它参与前向（5% 权重），再叠加 GBDT 头 | 平台按父产物 ID 续训；父权重真实参与而非只随包留存，避免「附带未使用父检查点」的合规问题 |
 | B 的 GBDT 用纯 numpy 实现（397 行） | 镜像不允许额外二进制依赖；`numpy==2.5.5` 已在依赖内 |
-| A 护栏只拦「健康类」且用相对跌幅 | 崩健康类的代价远大于换来的小幅提升；相对跌幅避免高召回类被绝对阈值误伤 |
-| A 在训练期按 epoch 选检查点 | 整轮拒绝会丢掉「同一轮里本有不崩类的 epoch」；只在合格 epoch 里取最高分，等于把护栏前移到选模环节 |
-| A 取消熔断、连续否决只换方案 | 强制放行会让「宁可 hold」失效，且跨阶段计数会把别的阶段/父模型的否决算进来；换方案同样能避免锁死 |
+| A 回到 0.4.2 的采纳规则（`after > before`），不做逐类否决 | 0.4.13–0.4.15 的护栏在真实轨迹上把三次净赚的交易全否掉，0.4.15 更因删熔断导致整段 hold、A 掉到 0.649；先用已被平台验证过的规则保底 |
+| A 第 7 轮起冻结主干、只用最新批次重拟甲苯门控 | 6 类 softmax 全参数续训救甲苯必崩乙醛（0.756→0.284），是结构性权衡；冻结权重后旧类不动，门控只负责把甲苯找回来 |
+| A 的门控必须跨批赢过常规续训才启用 | 门控是在训练批上拟合、验证批上比较的；跨批是最容易被过拟合放大的场景。本地实测门控 0.576984 vs 常规 0.923892，被正确拒绝，说明这道闸在工作 |
 | C 首轮上限 200 epoch（此前 432） | 本地对照选中同一份检查点。v6 到 v7 的首轮平台训练耗时从 240.20 秒降至 124.86 秒，两次隐藏 RMSE 均为 52.6688 |
 | BLAS 线程固定为 1 | 2 核下 1 线程与 2 线程的 15-epoch 墙钟都是约 1.42 秒，但 2 线程的 CPU 用时接近翻倍 |
 | 在同一轮公开验证集上比较父模型和候选 | 使用平台返回的候选验证摘要选模；C 先在镜像内筛选并重载候选，再核对平台评分 |

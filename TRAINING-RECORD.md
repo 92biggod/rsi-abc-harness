@@ -1,13 +1,13 @@
-# 训练记录（0.4.7a-gbdt-w005b）
+# 训练记录（0.4.16-agt）
 
 本文件分两部分，**口径不同，不要混读**：
 
 - **第 1~4 节**是 `0.4.2` 的记录。它有完整的平台回执（v5 对照 / v7 正式），A、B、C 三组都是隐藏集数字。
 - **第 5 节**是本版的 B 组改动：GBDT 辅助头。**它没有平台回执**，全部是本地评估，
   且评估条件与隐藏集不同，第 5.6 节专门写了这个差距。
-- 本版的 A 组升级到 0.4.15（采纳层逐类护栏 + 训练期 epoch 筛选 + 作用域隔离），不在本文件展开，
-  它在 [evidence/a/README.md](evidence/a/README.md)：判据、epoch 筛选、连续否决换方案、
-  10 轮反事实回放与三组容器验证。**A 同样没有针对本版的平台回执。**
+- 本版的 A 组回到 0.4.2 的训练与采纳内核，另加“第 7 轮起冻结主干 + 甲苯门控”和“强制乙醇/乙烯复核”，
+  不在本文件展开，见 [evidence/a/README.md](evidence/a/README.md)：开关、容器实测（关开关复现 0.9115924、
+  默认 0.923892、第 7 轮门控被拒回退）与失败边界。**A 同样没有针对本版的平台回执。**
 
 第 6~9 节沿用 0.4.2：历史线索、复现、校验值、声明。
 
@@ -116,13 +116,15 @@ A 十轮合计 55.6 秒，B 十轮合计 39.5 秒。
 
 预检用本地测试桩返回模型决策，并按 v7 回执的样本量模拟后续阶段。正式耗时还取决于平台调度、模型调用与阶段数据。[SwanLab 预检记录](https://swanlab.cn/@sxb/rsi-abc-harness/runs/q96vjrsk)
 
-**本版没有重跑这个预检**（B 换 GBDT 头后单轮耗时上升，见第 5 节）。A 的护栏另有独立验证：
-三份测试合计 184 条可在镜像内直接跑，10 轮反事实回放与三组容器验证见
+**本版没有重跑这个预检**（B 换 GBDT 头后单轮耗时上升，见第 5 节）。A 的验证改为容器内跑真实 SDK 协议：
+关掉两个开关时第 1 轮候选 0.9115924（与平台 v7 逐位一致），默认开为 0.923892，
+第 7 轮进入冻结分支后门控 0.576984 < 常规续训 0.923892、正确回退。细节与复现命令见
 [evidence/a/README.md](evidence/a/README.md)：
 
 ```sh
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_class_guard.py   # 71 条
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_plan_choice.py   # 76 条
+docker run --rm --user root --entrypoint python --cpus=2 --memory=4g --network=none \
+  -e A_TOLUENE_GATE=0 -e A_ETHANOL_ETHYLENE=0 \
+  -v "$PWD:/w" -w /w zhixun-abc:0.4.16-agt scripts/verify_a_0416.py --rounds 1
 ```
 
 ---
@@ -313,17 +315,16 @@ B 的第 1、2 轮采纳候选，第 3 至 10 轮保留父模型。A 在同轮�
 
 ```sh
 # 从赛事平台取得 SDK 放到 sdk/，然后
-docker build --platform linux/amd64 -t zhixun-abc:0.4.7a-gbdt-w005b .
-docker run --rm --network none zhixun-abc:0.4.7a-gbdt-w005b describe
-docker save -o harness-abc-0.4.7a-gbdt-w005b.tar zhixun-abc:0.4.7a-gbdt-w005b
+docker build --platform linux/amd64 -t zhixun-abc:0.4.16-agt .
+docker run --rm --network none zhixun-abc:0.4.16-agt describe
+docker save -o harness-abc-0.4.16-agt.tar zhixun-abc:0.4.16-agt
 
 # 在正式最低资源限制下检查入口
-docker run --rm --network none --cpus=2 --memory=4g zhixun-abc:0.4.7a-gbdt-w005b describe
+docker run --rm --network none --cpus=2 --memory=4g zhixun-abc:0.4.16-agt describe
 
 # 镜像内自检（ENTRYPOINT 是 python3 /app/harness.py，必须覆盖 entrypoint）
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_class_guard.py
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_plan_choice.py
-docker run --rm -w /app/b --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b -c "import contest_submission"
+docker run --rm --entrypoint python3 zhixun-abc:0.4.16-agt -c "import sys;sys.path.insert(0,'/app/a');import contest_submission as a;print(a.TOLUENE_GATE,a.FREEZE_FROM,a.REVIEW)"
+docker run --rm -w /app/b --entrypoint python3 zhixun-abc:0.4.16-agt -c "import contest_submission"
 ```
 
 `describe` 可离线检查镜像入口与协议描述。十轮续训预检还需要赛事方提供的 baseline 数据包以及 SDK 测试桩。
@@ -338,13 +339,14 @@ C 镜像内固定使用 `OMP_NUM_THREADS=1 / OPENBLAS_NUM_THREADS=1 / MKL_NUM_TH
 |---|---|
 | 交付版回执 v7 | [evidence/receipts/trial-fb2c2573.json](evidence/receipts/trial-fb2c2573.json)，`fb2c2573…`，`costs.training_seconds` 2,435.4 秒，模型调用 43,897 token |
 | 对照组回执 v5 | [evidence/receipts/trial-2836cd99.json](evidence/receipts/trial-2836cd99.json)，`2836cd99…`，`BASELINE_CONTROL=1`，C 56.2259 |
-| 提交镜像 harness.tar（本版 0.4.7a-gbdt-w005b） | 85,788,160 字节，SHA-256 `8fee7a1b5c03355d6788ff90526f6c9f65a298cb4f786e0a6e63f7f9d5405d1e` |
+| 提交镜像 harness.tar（**本版 0.4.16-agt**：A=0.4.2 内核 + 冻结/门控） | 85,764,608 字节，SHA-256 `7dda153cc47f990a37cb93742ed075704e0a2f6e9410cc6eeddbf1e294286d3e` |
+| 提交镜像 harness.tar（0.4.7a-gbdt-w005b，A=0.4.15，**试运行 A 仅 0.649，已作废**） | 85,788,160 字节，SHA-256 `8fee7a1b5c03355d6788ff90526f6c9f65a298cb4f786e0a6e63f7f9d5405d1e` |
 | 提交镜像 harness.tar（0.4.7a-gbdt-w005，**已作废**：`single.py` 的 gbdt 分支直连 `gbdt.predict`，单快照路径父模型 0 次调用） | 85,788,160 字节，SHA-256 `b5cbe1138a984fb508e3c52810a9371365dc827fae6efe3c8381ee5182747146` |
 | 提交镜像 harness.tar（0.4.7a-gbdt-a0415，A=0.4.15 + 纯 GBDT，可回退） | 85,786,624 字节，SHA-256 `9c8bd8eef7a7cac6cd8d970082e5202363775796a1ca62d12dafe44b5919d011` |
 | 提交镜像 harness.tar（0.4.7a-gbdt，A=0.4.9，已被本版取代） | 85,765,632 字节，SHA-256 `e5c7cdd4b4f6ca787df0e66fa99a48593b378d4201a90ef72adc93b2d6f0545b` |
 | 提交镜像 harness.tar（0.4.2，历史） | 85,893,120 字节，SHA-256 `2d3673fd862f2986048cbc534590c854ba9aa901e52974cc6f7fc615431fcf25` |
 | 官方 SDK | 1.0.5，`bb5c616081de975d8f932a20cc00fd489e701e7585b69fdb52982bd669a305e6` |
-| 源码清单 | [evidence/source-sha256.json](evidence/source-sha256.json)，34 个文件全部与镜像内文件逐字节一致 |
+| 源码清单 | [evidence/source-sha256.json](evidence/source-sha256.json)，30 个文件全部与镜像内文件逐字节一致 |
 | B 组 GBDT 证据 | [evidence/gbdt/](evidence/gbdt/)，`gbdt_check.json` 与 `gbdt_ninefold.json` 可由同目录脚本复算 |
 | 前期 B 最佳检查点 | `4798c31912c64061e6e3c3b2b78a05a3cad7213cfe72e2fb5dcf42caf6f50def` |
 
