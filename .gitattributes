@@ -1,2 +1,7 @@
 # 平台回执按字节保真：不做行尾转换，仓库内记录的 SHA-256 才能跨平台复算
 evidence/receipts/*.json -text
+# GBDT 证据是原始落盘的 json 与日志，同样不做行尾转换
+evidence/gbdt/*.json -text
+evidence/gbdt/*.log -text
+# A 组自检输出是镜像内实跑的原样输出
+evidence/a/*.out -text

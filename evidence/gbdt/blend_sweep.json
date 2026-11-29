@@ -1,0 +1,168 @@
+{
+  "parent": {
+    "pooled": 681.16,
+    "macro": 447.87,
+    "worst": 710.81,
+    "bearings": {
+      "xjtu_Bearing1_4": 241.98,
+      "xjtu_Bearing2_4": 390.82,
+      "xjtu_Bearing3_4": 710.81
+    }
+  },
+  "gbdt_early_stop_trees": 195,
+  "gbdt_early_stop": {
+    "pooled": 187.54,
+    "macro": 154.22,
+    "worst": 192.13,
+    "bearings": {
+      "xjtu_Bearing1_4": 140.98,
+      "xjtu_Bearing2_4": 129.56,
+      "xjtu_Bearing3_4": 192.13
+    }
+  },
+  "gbdt_fixed_trees": 210,
+  "gbdt_fixed": {
+    "pooled": 188.8,
+    "macro": 152.39,
+    "worst": 193.7,
+    "bearings": {
+      "xjtu_Bearing1_4": 139.04,
+      "xjtu_Bearing2_4": 124.43,
+      "xjtu_Bearing3_4": 193.7
+    }
+  },
+  "sweep": [
+    {
+      "pooled": 188.8,
+      "macro": 152.39,
+      "worst": 193.7,
+      "bearings": {
+        "xjtu_Bearing1_4": 139.04,
+        "xjtu_Bearing2_4": 124.43,
+        "xjtu_Bearing3_4": 193.7
+      },
+      "w": 0.0,
+      "delta_vs_gbdt": 0.0
+    },
+    {
+      "pooled": 187.57,
+      "macro": 152.44,
+      "worst": 192.35,
+      "bearings": {
+        "xjtu_Bearing1_4": 138.77,
+        "xjtu_Bearing2_4": 126.19,
+        "xjtu_Bearing3_4": 192.35
+      },
+      "w": 0.01,
+      "delta_vs_gbdt": -1.23
+    },
+    {
+      "pooled": 186.58,
+      "macro": 152.6,
+      "worst": 191.26,
+      "bearings": {
+        "xjtu_Bearing1_4": 138.54,
+        "xjtu_Bearing2_4": 127.99,
+        "xjtu_Bearing3_4": 191.26
+      },
+      "w": 0.02,
+      "delta_vs_gbdt": -2.22
+    },
+    {
+      "pooled": 185.84,
+      "macro": 152.87,
+      "worst": 190.44,
+      "bearings": {
+        "xjtu_Bearing1_4": 138.33,
+        "xjtu_Bearing2_4": 129.85,
+        "xjtu_Bearing3_4": 190.44
+      },
+      "w": 0.03,
+      "delta_vs_gbdt": -2.96
+    },
+    {
+      "pooled": 185.36,
+      "macro": 153.26,
+      "worst": 189.89,
+      "bearings": {
+        "xjtu_Bearing1_4": 138.16,
+        "xjtu_Bearing2_4": 131.74,
+        "xjtu_Bearing3_4": 189.89
+      },
+      "w": 0.04,
+      "delta_vs_gbdt": -3.44
+    },
+    {
+      "pooled": 185.14,
+      "macro": 153.78,
+      "worst": 189.62,
+      "bearings": {
+        "xjtu_Bearing1_4": 138.03,
+        "xjtu_Bearing2_4": 133.69,
+        "xjtu_Bearing3_4": 189.62
+      },
+      "w": 0.05,
+      "delta_vs_gbdt": -3.66
+    },
+    {
+      "pooled": 185.17,
+      "macro": 154.41,
+      "worst": 189.63,
+      "bearings": {
+        "xjtu_Bearing1_4": 137.92,
+        "xjtu_Bearing2_4": 135.67,
+        "xjtu_Bearing3_4": 189.63
+      },
+      "w": 0.06,
+      "delta_vs_gbdt": -3.63
+    },
+    {
+      "pooled": 186.02,
+      "macro": 156.02,
+      "worst": 190.47,
+      "bearings": {
+        "xjtu_Bearing1_4": 137.82,
+        "xjtu_Bearing2_4": 139.76,
+        "xjtu_Bearing3_4": 190.47
+      },
+      "w": 0.08,
+      "delta_vs_gbdt": -2.78
+    },
+    {
+      "pooled": 187.89,
+      "macro": 158.08,
+      "worst": 192.4,
+      "bearings": {
+        "xjtu_Bearing1_4": 137.86,
+        "xjtu_Bearing2_4": 143.99,
+        "xjtu_Bearing3_4": 192.4
+      },
+      "w": 0.1,
+      "delta_vs_gbdt": -0.91
+    },
+    {
+      "pooled": 196.8,
+      "macro": 165.14,
+      "worst": 201.76,
+      "bearings": {
+        "xjtu_Bearing1_4": 138.54,
+        "xjtu_Bearing2_4": 155.13,
+        "xjtu_Bearing3_4": 201.76
+      },
+      "w": 0.15,
+      "delta_vs_gbdt": 8.0
+    },
+    {
+      "pooled": 211.08,
+      "macro": 174.62,
+      "worst": 216.85,
+      "bearings": {
+        "xjtu_Bearing1_4": 140.07,
+        "xjtu_Bearing2_4": 166.93,
+        "xjtu_Bearing3_4": 216.85
+      },
+      "w": 0.2,
+      "delta_vs_gbdt": 22.28
+    }
+  ]
+}

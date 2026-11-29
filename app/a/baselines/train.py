@@ -11,11 +11,13 @@ import time
 
 try:
     from . import ethanol_ethylene
+    from . import guard as class_guard_module
     from .model import Model, checkpoint_digest, _THREADS
     from .response_shape import fit_reference
     from .data import read_dataset, sha256
 except ImportError:
     import ethanol_ethylene
+    import guard as class_guard_module
     from model import Model, checkpoint_digest, _THREADS
     from response_shape import fit_reference
     from data import read_dataset, sha256
@@ -42,10 +44,55 @@ def metrics(model, data):
     return {"mae": float(np.mean(np.abs(error))), "rmse": float(np.sqrt(np.mean(error ** 2)))}
 
 
+def recall_vector(model, data):
+    """Per-class recall, identical to `contest_submission.diagnostics`.
+
+    The epoch filter has to measure exactly what the adoption guard measures,
+    otherwise the two can disagree on the same checkpoint. `diagnostics` divides
+    the diagonal of the confusion matrix by the true-class count and reports
+    None for an absent class; this does the same and simply omits that class,
+    which is what `guard.recall_of` does with a None.
+    """
+    if model.meta["task"] != "classification":
+        return {}
+    predictions = model.predict(data["x"]).argmax(axis=1)
+    expected = data["y"]
+    out = {}
+    for index, label in enumerate(model.meta["classes"]):
+        support = int(np.sum(expected == index))
+        if support == 0:
+            continue
+        out[str(label)] = float(np.sum((expected == index) & (predictions == index)) / support)
+    return out
+
+
+def select_epoch_index(records):
+    """在通过护栏的 epoch 里选分数最高的一个。
+
+    返回 `(eligible_index, overall_index)`。`eligible_index` 为 None 表示所有
+    epoch 都被护栏拒绝——调用方仍要写出一个检查点（文件必须存在），此时写
+    `overall_index` 那个并把它标记成不可采用。
+
+    抽成纯函数不是为了复用，而是为了可测：要验证"最高分 epoch 越界时不会选它"，
+    就必须能直接喂一组构造出来的轨迹，而不是等真实训练碰巧产生这种场景
+    （用公开数据跑 5 epoch，最高分那个恰好是合格的那次，测试会静默跳过）。
+    """
+    eligible_index, eligible_score = None, -float("inf")
+    overall_index, overall_score = None, -float("inf")
+    for index, record in enumerate(records):
+        score = record["select_score"]
+        if score > overall_score:
+            overall_index, overall_score = index, score
+        if record.get("guard", {}).get("passed", True) and score > eligible_score:
+            eligible_index, eligible_score = index, score
+    return eligible_index, overall_index
+
+
 def train_run(profile, train_path, validation_path, output, *, resume=None, epochs=None,
               learning_rate=None, batch_size=None, seed=None, stage_id="baseline", label_provenance=None, feature_noise_std=0.0,
               decay_after=None, end_lr=None, balance_power=0.0, log_gain_std=0.0, select_best_epoch=False,
-              shape_margin=None, shape_boundary=None, ethanol_ethylene_gate=None, ethanol_ethylene_method=None):
+              shape_margin=None, shape_boundary=None, ethanol_ethylene_gate=None, ethanol_ethylene_method=None,
+              guard_select=False, guard_floor=None, guard_rel=None, guard_abs=None):
     output = Path(output)
     if output.exists() or output.is_symlink():
         raise ValueError("output must be a new directory; previous rounds are never overwritten")
@@ -94,6 +141,24 @@ def train_run(profile, train_path, validation_path, output, *, resume=None, epoc
         raise ValueError("epochs must be in 1..10000")
     initial_steps, initial_epochs = model.meta["steps"], model.meta["epochs"]
     validation_before = metrics(model, validation)
+    # --- epoch-level guard selection (0.4.11) --------------------------------
+    # 0.4.9 ran the per-class guard only on the finished candidate, so when the
+    # highest-Macro-F1 epoch had collapsed a healthy class the whole round was
+    # rejected even though a lower-scoring epoch on disk would have passed. The
+    # guard has to participate in the epoch choice, using the parent's recall as
+    # the reference. Measured before the first gradient step, because the loop
+    # mutates `model` in place.
+    if guard_select and config["task"] != "classification":
+        raise ValueError("guard_select requires a classification profile")
+    guard_select = bool(guard_select and config["task"] == "classification")
+    guard_floor = class_guard_module.DEFAULT_FLOOR if guard_floor is None else float(guard_floor)
+    guard_rel = class_guard_module.DEFAULT_REL if guard_rel is None else float(guard_rel)
+    guard_abs = class_guard_module.DEFAULT_ABS if guard_abs is None else float(guard_abs)
+    parent_recall = recall_vector(model, validation) if guard_select else {}
+    if guard_select and not parent_recall:
+        # No reference recall means the guard cannot judge anything. Fall back to
+        # plain epoch selection instead of silently rejecting every epoch.
+        guard_select = False
     started = time.monotonic()
     records = []
     initial_lr = model.meta["learning_rate"]
@@ -135,9 +200,7 @@ def train_run(profile, train_path, validation_path, output, *, resume=None, epoc
         probabilities /= probabilities.sum()
     if not 0 <= log_gain_std <= 1:
         raise ValueError("log_gain_std must be in [0, 1]")
-    best_model = None
-    best_score = -float("inf")
-    selected_record = None
+    snapshots = []
     for epoch_offset in range(count):
         rng = np.random.default_rng([model.meta["seed"], model.meta["epochs"], 17])
         epoch_x, epoch_y = x, y
@@ -150,20 +213,64 @@ def train_run(profile, train_path, validation_path, output, *, resume=None, epoc
         if epoch_offset == decay_after:
             model.meta["learning_rate"] = end_lr
         loss = model.fit(epoch_x, epoch_y, 1, feature_noise_std=feature_noise_std)[0]
-        records.append({"epoch": model.meta["epochs"], "step": model.meta["steps"], "loss": loss,
-                        "learning_rate": model.meta["learning_rate"],
-                        "validation": metrics(model, validation)})
+        record = {"epoch": model.meta["epochs"], "epoch_offset": epoch_offset + 1,
+                  "step": model.meta["steps"], "loss": loss,
+                  "learning_rate": model.meta["learning_rate"],
+                  "validation": metrics(model, validation)}
+        if guard_select:
+            current_recall = recall_vector(model, validation)
+            verdict = class_guard_module.evaluate(parent_recall, current_recall,
+                                                  floor=guard_floor, rel=guard_rel,
+                                                  abs_drop=guard_abs)
+            record["recall"] = current_recall
+            record["guard"] = {"passed": bool(verdict["passed"]),
+                               "checked": verdict["checked"],
+                               "violations": verdict["violations"],
+                               "reason": verdict["reason"]}
         if select_best_epoch:
-            values = records[-1]["validation"]
-            score = values["macro_f1"] if model.meta["task"] == "classification" else -values["rmse"]
-            if score > best_score:
-                best_model = copy.deepcopy(model)
-                best_score = score
-                selected_record = records[-1]
-    if best_model is not None:
-        model = best_model
-    else:
-        selected_record = records[-1]
+            # The ranking key is fixed here so `select_epoch_index` stays a pure
+            # function of the records and can be tested against synthetic traces.
+            values = record["validation"]
+            record["select_score"] = (values["macro_f1"] if model.meta["task"] == "classification"
+                                      else -values["rmse"])
+        records.append(record)
+        if select_best_epoch:
+            # Snapshot every epoch: the guard can make an *earlier* epoch the right
+            # one, so "keep only the running best" would lose it. Epoch counts are
+            # single digits in every plan, so the copies are cheap.
+            snapshots.append(copy.deepcopy(model))
+    selected_index = overall_index = len(records) - 1
+    if select_best_epoch:
+        chosen, overall_index = select_epoch_index(records)
+        # chosen is None only when every epoch failed the guard; the file still has
+        # to exist, so the highest-scoring epoch is written and marked unusable.
+        selected_index = overall_index if chosen is None else chosen
+        model = snapshots[selected_index]
+    selected_record = records[selected_index]
+    guard_selection = {"enabled": bool(guard_select and select_best_epoch)}
+    if guard_select and select_best_epoch:
+        eligible_epochs = [r["epoch_offset"] for r in records if r.get("guard", {}).get("passed")]
+        eligible = bool(eligible_epochs)
+        guard_selection.update(
+            eligible=eligible,
+            evaluated=len(records),
+            eligible_epochs=eligible_epochs,
+            rejected_epochs=[r["epoch_offset"] for r in records
+                             if r.get("guard") and not r["guard"]["passed"]],
+            selected_epoch_offset=selected_record.get("epoch_offset") if eligible else None,
+            reference_recall=parent_recall,
+            floor=guard_floor, rel=guard_rel, abs_drop=guard_abs,
+            reason=None if eligible else "no_eligible_epoch")
+        top = records[overall_index]
+        if not top.get("guard", {}).get("passed", True):
+            guard_selection["best_rejected"] = {
+                "epoch_offset": top.get("epoch_offset"),
+                "macro_f1": top["validation"].get("macro_f1"),
+                "violations": top["guard"]["violations"]}
+        if not eligible:
+            # Nothing passed, so the file on disk is the highest-scoring epoch
+            # rather than a chosen one -- the caller must not adopt it.
+            guard_selection["checkpoint_is_highest_scoring"] = True
     duration = time.monotonic() - started
     if not records:
         raise ValueError("at least one training epoch is required")
@@ -190,6 +297,18 @@ def train_run(profile, train_path, validation_path, output, *, resume=None, epoc
                   "ethanol_ethylene_method_requested": ethanol_ethylene_method,
                   "ethanol_ethylene_review_active": "ethanol_ethylene_reference" in model.meta,
                   "last_evaluated_epoch": records[-1]["epoch"], "select_best_epoch": select_best_epoch,
+                  "guard_selection": guard_selection,
+                  # Per-epoch trace: this is what the SwanLab run plots and what the
+                  # formal report needs to show which epoch was eligible and why.
+                  "epoch_trace": [{"epoch_offset": r.get("epoch_offset"),
+                                   "epoch": r["epoch"], "step": r["step"], "loss": r["loss"],
+                                   "learning_rate": r["learning_rate"],
+                                   "macro_f1": r["validation"].get("macro_f1"),
+                                   "accuracy": r["validation"].get("accuracy"),
+                                   "recall": r.get("recall"),
+                                   "guard_passed": r.get("guard", {}).get("passed"),
+                                   "violations": len(r.get("guard", {}).get("violations", []))}
+                                  for r in records],
                   "configuration": {"hidden": model.meta["hidden"], "activation": "tanh", "optimizer": "Adam",
                       "adam_beta1": .9, "adam_beta2": .999, "adam_epsilon": 1e-8, "gradient_clip_norm": 5.0,
                       "feature_clip": [-10.0, 10.0], "normalization": "initial_training_mean_std",
@@ -197,7 +316,7 @@ def train_run(profile, train_path, validation_path, output, *, resume=None, epoc
                       "initial_learning_rate": initial_lr, "decay_after": decay_after, "end_lr": end_lr,
                       "balance_power": balance_power, "log_gain_std": log_gain_std, "requested_epochs": count, "feature_noise_std": feature_noise_std, "classes": model.meta["classes"]},
                   "source_sha256": {name: sha256((ROOT / name).read_bytes()) for name in
-                                    ("model.py", "data.py", "train.py", "predict.py", "response_shape.py", "ethanol_ethylene.py")},
+                                    ("model.py", "data.py", "train.py", "predict.py", "response_shape.py", "ethanol_ethylene.py", "guard.py")},
                   "label_provenance": provenance, "created_at": datetime.now(timezone.utc).isoformat()}
         (staging / "training.json").write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + "\n")
         with (staging / "history.jsonl").open("w") as stream:

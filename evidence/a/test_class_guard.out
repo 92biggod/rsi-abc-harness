@@ -1,0 +1,89 @@
+一、真实 10 轮：护栏只在第 8 轮改变决策
+  ok   第 1 轮 护栏通过=True 现行采纳=True 新采纳=True
+  ok   第 2 轮 护栏通过=True 现行采纳=False 新采纳=False
+  ok   第 3 轮 护栏通过=True 现行采纳=True 新采纳=True
+  ok   第 4 轮 护栏通过=True 现行采纳=True 新采纳=True
+  ok   第 5 轮 护栏通过=True 现行采纳=True 新采纳=True
+  ok   第 6 轮 护栏通过=True 现行采纳=True 新采纳=True
+  ok   第 7 轮 护栏通过=False 现行采纳=False 新采纳=False
+  ok   第 8 轮 护栏通过=False 现行采纳=True 新采纳=False
+  ok   第 9 轮 护栏通过=True 现行采纳=True 新采纳=True
+  ok   第 10 轮 护栏通过=True 现行采纳=True 新采纳=True
+  ok   只有第 8 轮从采纳翻成拒绝
+
+二、两笔关键交易的具体判读
+  ok   第 1 轮 +0.1976 的大改善不被误伤（Ethanol -0.054 在容忍内）
+  ok   第 8 轮被拦下
+  ok   第 8 轮违规两类：Acetaldehyde 与 Ethanol
+  ok   最重违规是 Acetaldehyde（-0.472）
+  ok   杠杆 12.5x：单类损失远大于总分收益
+  ok   第 7 轮本来就被拒绝，护栏结论一致（不改变行为）
+
+三、边界与鲁棒性
+  ok   父值 < floor 的类崩塌不算违规
+  ok   父侧缺召回 -> 不激活且放行
+  ok   单类召回为 None 时跳过该类
+  ok   NaN 召回被丢弃，不制造假违规
+  ok   越界值（>1）被丢弃
+  ok   候选缺某类时该不算违规（无法比较）
+
+四、连续否决：只统计同一实验条件（阶段 + 父模型 + 数据指纹）
+  ok   同条件连续 3 次否决 -> streak=3
+  ok   最近一次是采纳 -> streak=0
+  ok   其他阶段、其他父模型的否决不累积 -> streak=0
+  ok   同阶段但父模型不同 -> streak=0
+  ok   同阶段同父但数据指纹不同 -> streak=0
+  ok   缺数据指纹的老记录不计入 -> streak=0
+  ok   无法确认决定的记录会中断连续计数
+  ok   缺作用域的记录会中断连续计数
+  ok   当前缺验证数据指纹时不匹配
+  ok   优先按结构化原因识别训练期否决
+  ok   分数拒绝优先于历史文案
+  ok   patience 默认 2
+
+五、采纳决策表：训练期护栏不可被任何熔断解除
+  ok   beats=True epoch_ok=True guard_ok=True -> adopt=True
+  ok     通过时 blocked_by 为空
+  ok   beats=True epoch_ok=True guard_ok=False -> adopt=False
+  ok     阻断层 = candidate
+  ok   beats=True epoch_ok=False guard_ok=True -> adopt=False
+  ok     阻断层 = epoch
+  ok   beats=True epoch_ok=False guard_ok=False -> adopt=False
+  ok     阻断层 = epoch
+  ok   beats=False epoch_ok=True guard_ok=True -> adopt=False
+  ok     阻断层 = score
+  ok   beats=False epoch_ok=True guard_ok=False -> adopt=False
+  ok     阻断层 = score
+  ok   beats=False epoch_ok=False guard_ok=True -> adopt=False
+  ok     阻断层 = score
+  ok   beats=False epoch_ok=False guard_ok=False -> adopt=False
+  ok     阻断层 = score
+  ok   训练期无合格 epoch 时，即使熔断点了也必须保留父模型
+
+六、崩塌类检测（用于 prompt 引导 balanced）
+  ok   第 8 轮父状态检出 Toluene 崩塌
+  ok   健康状态检出为空
+  ok   第 1 轮父状态检出 Acetaldehyde（起点 0）
+
+七、训练期护栏“主动降级”不是否决（0.4.15）
+  ok   降级报告：放行且标记 degraded
+  ok   降级报告在 0.4.14 的旧规则下被判成 hold（回归点存在）
+  ok   降级报告的 note 可落进回执
+  ok   护栏整体关闭：放行且不标 degraded
+  ok   启用且有结论 True：放行
+  ok   启用且有结论 False：否决
+  ok   启用却缺 eligible：保守 hold
+  ok   报告为空 dict：按降级处理
+  ok   报告为 None：按降级处理
+  ok   报告是非 dict：按降级处理
+  ok   eligible 是 1 而不是 True：不当作结论
+  ok   降级放行后仍要过分数与候选护栏
+  ok   降级 + 未超过父：仍然保留父模型
+
+八、参数可被环境变量覆盖
+  ok   A_CLASS_GUARD=0 -> CLASS_GUARD_ON=False
+  ok   A_CLASS_GUARD_REL=0.2 -> CLASS_GUARD_REL=0.2
+  ok   A_CLASS_GUARD_PATIENCE=5 -> CLASS_GUARD_PATIENCE=5
+
+============================================================
+全部通过：71 条检查

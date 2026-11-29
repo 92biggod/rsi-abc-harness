@@ -2,7 +2,7 @@
 
 本目录用于放置赛事方下发的官方 Harness SDK 压缩包，**不入库**（见根目录 `.gitignore` 的 `*.tar.gz`）。
 
-0.4.2 使用：
+0.4.7a-gbdt-w005 使用（与 0.4.2 同一版本）：
 
 ```
 contest-harness-sdk-1.0.5.tar.gz

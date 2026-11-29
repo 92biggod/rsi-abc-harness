@@ -47,15 +47,16 @@
 
 ## 3. 复现
 
-回执来自赛事平台的登录态接口，需要本队账号：
+回执来自赛事平台的登录态接口（`/runs/{run_id}/report`），需要本队账号，取回时带会话凭据，
+因此**取回脚本不入库**。
+
+如果要核对本节的任何数字，不需要取回、也不需要重跑镜像——直接读两份已入库的 JSON 即可：
 
 ```sh
-python scripts/fetch_report.py fb2c2573     # 交付版 v7
-python scripts/fetch_report.py 2836cd99     # 对照组 v5
+python -c "import json;d=json.load(open('trial-fb2c2573.json'));print(d['report']['workspace_report']['datasets'].keys())"
 ```
 
-脚本落盘到 `runs/reports/trial-<前 8 位>.json`，与本节的两份文件同源。
-若要核对数值，直接读取 `report.workspace_report.datasets` 即可，不需要重跑镜像。
+字段路径见第 2 节。两份文件的字节数与 SHA-256 见第 1 节，可用来确认手上的文件没被改动过。
 
 ## 4. 阅读提示
 

@@ -1,0 +1,54 @@
+数据源：/w/packages/A
+
+〇、决策规则（合成轨迹，不依赖数据）
+  ok   规则: 最高分 epoch 越界时改选次优合格 epoch
+  ok   规则: 让出的分数确实是那 0.02
+  ok   规则: 全部越界时合格下标为 None
+  ok   规则: 全部越界时仍给出最高分下标以便落盘
+  ok   规则: 未开护栏时退化为原选模
+  ok   规则: 同分取先出现的 epoch（与 0.4.10 的严格大于一致）
+  ok   规则: 空轨迹返回 (None, None)
+
+一、严格阈值（rel=0 / abs=0）：最高分 epoch 可能被拒
+  ok   strict: epoch_trace 覆盖全部 5 个 epoch
+  ok   strict: 真实训练步数严格递增
+  ok   strict: 最后一步与 final_steps 一致
+  ok   strict: 选中的是通过护栏的 epoch 中分数最高的
+  ok   strict: 记录的最高分与实际保存的分数一致
+  ok   strict: 护栏确实在 epoch 内生效（至少记录了一次判定）
+  --   本数据上最高分 epoch 未越界，跳过翻转断言
+  ok   strict: 重载后的指标与 report 一致
+
+二、宽松阈值（rel=1 / abs=1）：退化为原选模行为
+  ok   loose: epoch_trace 覆盖全部 5 个 epoch
+  ok   loose: 真实训练步数严格递增
+  ok   loose: 最后一步与 final_steps 一致
+  ok   loose: 选中的是通过护栏的 epoch 中分数最高的
+  ok   loose: 记录的最高分与实际保存的分数一致
+  ok   loose: 所有 epoch 都通过护栏
+  ok   loose: 选中 epoch 就是全局最高分 epoch
+
+三、关闭护栏（guard_select=False）：与 0.4.10 行为一致
+  ok   off: guard_selection.enabled 为 False
+  ok   off: epoch_trace 不含护栏判定
+  ok   off: 选中 epoch 就是全局最高分 epoch
+  ok   off: 与宽松阈值组做同样的续训，分数一致
+
+四、全部越界（阈值强制不可满足）：走通不可采用分支
+  ok   volatile: 全部 epoch 都被判越界
+  ok   volatile: eligible 为 False
+  ok   volatile: 标记为落盘最高分 epoch
+  ok   volatile: 落盘的确实是最高分 epoch
+  ok   volatile: best_rejected 记录了越界的类
+  ok   volatile: 重载后指标与 report 一致
+
+五、边界：缺类与异常输入
+  ok   缺类: 只有一个类的验证集只返回一个召回
+  ok   缺类: 唯一类的召回为 1.0（全部预测正确时）
+  ok   缺类: 候选侧无召回时护栏不激活
+  ok   缺类: 空输入不崩
+  ok   缺类: 非有限值被跳过
+  ok   缺类: 非字典输入返回空
+
+============================================================
+全部通过：37 条检查

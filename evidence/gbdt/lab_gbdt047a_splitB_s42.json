@@ -1,0 +1,868 @@
+{
+  "tag": "gbdt047a_splitB",
+  "variant": "gbdt047a",
+  "seed": 42,
+  "folds": {
+    "v1": {
+      "variant": "gbdt047a",
+      "fold": "v1",
+      "rounds": [
+        {
+          "round": 1,
+          "stage": 1,
+          "seconds": 28.35,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 704.0923556544143,
+          "host_candidate_rmse": 190.71313677588694,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 704.0924，GBDT候选 190.7131，采用GBDT候选。"
+        },
+        {
+          "round": 2,
+          "stage": 1,
+          "seconds": 29.9,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 190.71313677588694,
+          "host_candidate_rmse": 190.71313677588694,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 190.7131，GBDT候选 190.7131，保留父模型。"
+        },
+        {
+          "round": 3,
+          "stage": 1,
+          "seconds": 30.89,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 190.71313677588694,
+          "host_candidate_rmse": 190.71313677588694,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 190.7131，GBDT候选 190.7131，保留父模型。"
+        },
+        {
+          "round": 4,
+          "stage": 1,
+          "seconds": 28.53,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 190.71313677588694,
+          "host_candidate_rmse": 190.71313677588694,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 190.7131，GBDT候选 190.7131，保留父模型。"
+        },
+        {
+          "round": 5,
+          "stage": 2,
+          "seconds": 13.45,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 190.59181247247616,
+          "host_candidate_rmse": 208.7908588300866,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 190.5918，GBDT候选 208.7909，保留父模型。"
+        },
+        {
+          "round": 6,
+          "stage": 2,
+          "seconds": 16.12,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 190.59181247247616,
+          "host_candidate_rmse": 208.7908588300866,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 190.5918，GBDT候选 208.7909，保留父模型。"
+        },
+        {
+          "round": 7,
+          "stage": 2,
+          "seconds": 14.41,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 190.59181247247616,
+          "host_candidate_rmse": 208.7908588300866,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 190.5918，GBDT候选 208.7909，保留父模型。"
+        },
+        {
+          "round": 8,
+          "stage": 3,
+          "seconds": 15.69,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 190.3924322730573,
+          "host_candidate_rmse": 218.25395166871374,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 190.3924，GBDT候选 218.2540，保留父模型。"
+        },
+        {
+          "round": 9,
+          "stage": 3,
+          "seconds": 15.12,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 190.3924322730573,
+          "host_candidate_rmse": 218.25395166871374,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 190.3924，GBDT候选 218.2540，保留父模型。"
+        },
+        {
+          "round": 10,
+          "stage": 3,
+          "seconds": 14.64,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 190.3924322730573,
+          "host_candidate_rmse": 218.25395166871374,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 190.3924，GBDT候选 218.2540，保留父模型。"
+        }
+      ],
+      "stages": {
+        "1": {
+          "round": 4,
+          "hidden_rows": 10,
+          "deployed_artifact": "artifact-r01",
+          "model_rmse": 97.017,
+          "parent_rmse": 219.657,
+          "gain": 0.5583
+        },
+        "2": {
+          "round": 7,
+          "hidden_rows": 37,
+          "deployed_artifact": "artifact-r01",
+          "model_rmse": 74.571,
+          "parent_rmse": 193.017,
+          "gain": 0.6137
+        },
+        "3": {
+          "round": 10,
+          "hidden_rows": 75,
+          "deployed_artifact": "artifact-r01",
+          "model_rmse": 168.328,
+          "parent_rmse": 265.398,
+          "gain": 0.3658
+        }
+      },
+      "retention": {
+        "1": {
+          "model_rmse": 97.017,
+          "parent_rmse": 219.657,
+          "gain": 0.5583
+        },
+        "2": {
+          "model_rmse": 74.571,
+          "parent_rmse": 193.017,
+          "gain": 0.6137
+        },
+        "3": {
+          "model_rmse": 168.328,
+          "parent_rmse": 265.398,
+          "gain": 0.3658
+        }
+      },
+      "timings": {
+        "total_seconds": 266.84
+      },
+      "error": null,
+      "summary": {
+        "avg_stage_gain": 0.5126,
+        "worst_stage_gain": 0.3658,
+        "per_stage_gains": [
+          0.5583,
+          0.6137,
+          0.3658
+        ],
+        "score_proxy": {
+          "r20": {
+            "b_mean": 0.6407,
+            "b_mean_clipped": 0.6407,
+            "stage_std": [
+              0.6979,
+              0.7671,
+              0.4572
+            ],
+            "worst_std": 0.4572,
+            "drift": 3.2037,
+            "worst_dim": 0.7621,
+            "total": 27.0349
+          },
+          "r25": {
+            "b_mean": 0.6835,
+            "b_mean_clipped": 0.6835,
+            "stage_std": [
+              0.7444,
+              0.8183,
+              0.4877
+            ],
+            "worst_std": 0.4877,
+            "drift": 3.4173,
+            "worst_dim": 0.8129,
+            "total": 27.2993
+          },
+          "r30": {
+            "b_mean": 0.7323,
+            "b_mean_clipped": 0.7323,
+            "stage_std": [
+              0.7976,
+              0.8767,
+              0.5226
+            ],
+            "worst_std": 0.5226,
+            "drift": 3.6614,
+            "worst_dim": 0.871,
+            "total": 27.6014
+          },
+          "r40": {
+            "b_mean": 0.8543,
+            "b_mean_clipped": 0.8543,
+            "stage_std": [
+              0.9305,
+              1.0228,
+              0.6097
+            ],
+            "worst_std": 0.6097,
+            "drift": 4.2717,
+            "worst_dim": 1.0161,
+            "total": 28.3568
+          }
+        },
+        "model_rmse_mean": 113.305,
+        "parent_rmse_mean": 226.024
+      },
+      "retention_summary": {
+        "mean": 0.5126,
+        "worst": 0.3658
+      }
+    },
+    "v2": {
+      "variant": "gbdt047a",
+      "fold": "v2",
+      "rounds": [
+        {
+          "round": 1,
+          "stage": 1,
+          "seconds": 15.68,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 686.9964810698374,
+          "host_candidate_rmse": 188.79809452971006,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 686.9965，GBDT候选 188.7981，采用GBDT候选。"
+        },
+        {
+          "round": 2,
+          "stage": 1,
+          "seconds": 15.77,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 188.79809452971006,
+          "host_candidate_rmse": 188.79809452971006,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 188.7981，GBDT候选 188.7981，保留父模型。"
+        },
+        {
+          "round": 3,
+          "stage": 1,
+          "seconds": 14.89,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 188.79809452971006,
+          "host_candidate_rmse": 188.79809452971006,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 188.7981，GBDT候选 188.7981，保留父模型。"
+        },
+        {
+          "round": 4,
+          "stage": 1,
+          "seconds": 27.85,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 188.79809452971006,
+          "host_candidate_rmse": 188.79809452971006,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 188.7981，GBDT候选 188.7981，保留父模型。"
+        },
+        {
+          "round": 5,
+          "stage": 2,
+          "seconds": 14.05,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 188.74718499602457,
+          "host_candidate_rmse": 216.02115887328736,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 188.7472，GBDT候选 216.0212，保留父模型。"
+        },
+        {
+          "round": 6,
+          "stage": 2,
+          "seconds": 18.97,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 188.74718499602457,
+          "host_candidate_rmse": 216.02115887328736,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 188.7472，GBDT候选 216.0212，保留父模型。"
+        },
+        {
+          "round": 7,
+          "stage": 2,
+          "seconds": 14.09,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 188.74718499602457,
+          "host_candidate_rmse": 216.02115887328736,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 188.7472，GBDT候选 216.0212，保留父模型。"
+        },
+        {
+          "round": 8,
+          "stage": 3,
+          "seconds": 26.74,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 188.60295130976684,
+          "host_candidate_rmse": 195.13937289085513,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 188.6030，GBDT候选 195.1394，保留父模型。"
+        },
+        {
+          "round": 9,
+          "stage": 3,
+          "seconds": 26.21,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 188.60295130976684,
+          "host_candidate_rmse": 195.13937289085513,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 188.6030，GBDT候选 195.1394，保留父模型。"
+        },
+        {
+          "round": 10,
+          "stage": 3,
+          "seconds": 28.81,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 188.60295130976684,
+          "host_candidate_rmse": 195.13937289085513,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 188.6030，GBDT候选 195.1394，保留父模型。"
+        }
+      ],
+      "stages": {
+        "1": {
+          "round": 4,
+          "hidden_rows": 4,
+          "deployed_artifact": "artifact-r01",
+          "model_rmse": 142.844,
+          "parent_rmse": 322.216,
+          "gain": 0.5567
+        },
+        "2": {
+          "round": 7,
+          "hidden_rows": 13,
+          "deployed_artifact": "artifact-r01",
+          "model_rmse": 132.244,
+          "parent_rmse": 264.16,
+          "gain": 0.4994
+        },
+        "3": {
+          "round": 10,
+          "hidden_rows": 25,
+          "deployed_artifact": "artifact-r01",
+          "model_rmse": 125.858,
+          "parent_rmse": 451.331,
+          "gain": 0.7211
+        }
+      },
+      "retention": {
+        "1": {
+          "model_rmse": 142.844,
+          "parent_rmse": 322.216,
+          "gain": 0.5567
+        },
+        "2": {
+          "model_rmse": 132.244,
+          "parent_rmse": 264.16,
+          "gain": 0.4994
+        },
+        "3": {
+          "model_rmse": 125.858,
+          "parent_rmse": 451.331,
+          "gain": 0.7211
+        }
+      },
+      "timings": {
+        "total_seconds": 258.47
+      },
+      "error": null,
+      "summary": {
+        "avg_stage_gain": 0.5924,
+        "worst_stage_gain": 0.4994,
+        "per_stage_gains": [
+          0.5567,
+          0.4994,
+          0.7211
+        ],
+        "score_proxy": {
+          "r20": {
+            "b_mean": 0.7405,
+            "b_mean_clipped": 0.7405,
+            "stage_std": [
+              0.6959,
+              0.6242,
+              0.9014
+            ],
+            "worst_std": 0.6242,
+            "drift": 3.7025,
+            "worst_dim": 1.0404,
+            "total": 27.812
+          },
+          "r25": {
+            "b_mean": 0.7899,
+            "b_mean_clipped": 0.7899,
+            "stage_std": [
+              0.7423,
+              0.6659,
+              0.9615
+            ],
+            "worst_std": 0.6659,
+            "drift": 3.9493,
+            "worst_dim": 1.1098,
+            "total": 28.1282
+          },
+          "r30": {
+            "b_mean": 0.8463,
+            "b_mean_clipped": 0.8463,
+            "stage_std": [
+              0.7953,
+              0.7134,
+              1.0301
+            ],
+            "worst_std": 0.7134,
+            "drift": 4.2314,
+            "worst_dim": 1.189,
+            "total": 28.4895
+          },
+          "r40": {
+            "b_mean": 0.9873,
+            "b_mean_clipped": 0.9873,
+            "stage_std": [
+              0.9278,
+              0.8323,
+              1.2018
+            ],
+            "worst_std": 0.8323,
+            "drift": 4.9367,
+            "worst_dim": 1.3872,
+            "total": 29.3929
+          }
+        },
+        "model_rmse_mean": 133.649,
+        "parent_rmse_mean": 345.902
+      },
+      "retention_summary": {
+        "mean": 0.5924,
+        "worst": 0.4994
+      }
+    },
+    "v3": {
+      "variant": "gbdt047a",
+      "fold": "v3",
+      "rounds": [
+        {
+          "round": 1,
+          "stage": 1,
+          "seconds": 21.36,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 287.53157745859573,
+          "host_candidate_rmse": 135.45209908996586,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 287.5316，GBDT候选 135.4521，采用GBDT候选。"
+        },
+        {
+          "round": 2,
+          "stage": 1,
+          "seconds": 18.85,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 135.45209908996586,
+          "host_candidate_rmse": 135.45209908996586,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 135.4521，GBDT候选 135.4521，保留父模型。"
+        },
+        {
+          "round": 3,
+          "stage": 1,
+          "seconds": 19.77,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 135.45209908996586,
+          "host_candidate_rmse": 135.45209908996586,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 135.4521，GBDT候选 135.4521，保留父模型。"
+        },
+        {
+          "round": 4,
+          "stage": 1,
+          "seconds": 19.08,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 135.45209908996586,
+          "host_candidate_rmse": 135.45209908996586,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 135.4521，GBDT候选 135.4521，保留父模型。"
+        },
+        {
+          "round": 5,
+          "stage": 2,
+          "seconds": 19.54,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 132.4540652842799,
+          "host_candidate_rmse": 140.87620598964432,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 132.4541，GBDT候选 140.8762，保留父模型。"
+        },
+        {
+          "round": 6,
+          "stage": 2,
+          "seconds": 18.99,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 132.4540652842799,
+          "host_candidate_rmse": 140.87620598964432,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 132.4541，GBDT候选 140.8762，保留父模型。"
+        },
+        {
+          "round": 7,
+          "stage": 2,
+          "seconds": 19.09,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 132.4540652842799,
+          "host_candidate_rmse": 140.87620598964432,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 132.4541，GBDT候选 140.8762，保留父模型。"
+        },
+        {
+          "round": 8,
+          "stage": 3,
+          "seconds": 20.44,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 123.21383720903268,
+          "host_candidate_rmse": 129.6862538681216,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 123.2138，GBDT候选 129.6863，保留父模型。"
+        },
+        {
+          "round": 9,
+          "stage": 3,
+          "seconds": 19.88,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 123.21383720903268,
+          "host_candidate_rmse": 129.6862538681216,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 123.2138，GBDT候选 129.6863，保留父模型。"
+        },
+        {
+          "round": 10,
+          "stage": 3,
+          "seconds": 19.33,
+          "plan": "gbdt",
+          "adopt": null,
+          "selected": "artifact-r01",
+          "host_parent_rmse": 123.21383720903268,
+          "host_candidate_rmse": 129.6862538681216,
+          "bias": null,
+          "guard": null,
+          "selection": null,
+          "new_rows": null,
+          "reason": "父模型验证RMSE 123.2138，GBDT候选 129.6863，保留父模型。"
+        }
+      ],
+      "stages": {
+        "1": {
+          "round": 4,
+          "hidden_rows": 40,
+          "deployed_artifact": "artifact-r01",
+          "model_rmse": 80.262,
+          "parent_rmse": 1332.735,
+          "gain": 0.9398
+        },
+        "2": {
+          "round": 7,
+          "hidden_rows": 160,
+          "deployed_artifact": "artifact-r01",
+          "model_rmse": 64.868,
+          "parent_rmse": 1210.074,
+          "gain": 0.9464
+        },
+        "3": {
+          "round": 10,
+          "hidden_rows": 1315,
+          "deployed_artifact": "artifact-r01",
+          "model_rmse": 206.2,
+          "parent_rmse": 591.531,
+          "gain": 0.6514
+        }
+      },
+      "retention": {
+        "1": {
+          "model_rmse": 80.262,
+          "parent_rmse": 1332.735,
+          "gain": 0.9398
+        },
+        "2": {
+          "model_rmse": 64.868,
+          "parent_rmse": 1210.074,
+          "gain": 0.9464
+        },
+        "3": {
+          "model_rmse": 206.2,
+          "parent_rmse": 591.531,
+          "gain": 0.6514
+        }
+      },
+      "timings": {
+        "total_seconds": 231.09
+      },
+      "error": null,
+      "summary": {
+        "avg_stage_gain": 0.8459,
+        "worst_stage_gain": 0.6514,
+        "per_stage_gains": [
+          0.9398,
+          0.9464,
+          0.6514
+        ],
+        "score_proxy": {
+          "r20": {
+            "b_mean": 1.0573,
+            "b_mean_clipped": 1.0,
+            "stage_std": [
+              1.1747,
+              1.183,
+              0.8142
+            ],
+            "worst_std": 0.8142,
+            "drift": 5.0,
+            "worst_dim": 1.3571,
+            "total": 29.4261
+          },
+          "r25": {
+            "b_mean": 1.1278,
+            "b_mean_clipped": 1.0,
+            "stage_std": [
+              1.2531,
+              1.2619,
+              0.8685
+            ],
+            "worst_std": 0.8685,
+            "drift": 5.0,
+            "worst_dim": 1.4476,
+            "total": 29.5166
+          },
+          "r30": {
+            "b_mean": 1.2084,
+            "b_mean_clipped": 1.0,
+            "stage_std": [
+              1.3426,
+              1.352,
+              0.9306
+            ],
+            "worst_std": 0.9306,
+            "drift": 5.0,
+            "worst_dim": 1.551,
+            "total": 29.62
+          },
+          "r40": {
+            "b_mean": 1.4098,
+            "b_mean_clipped": 1.0,
+            "stage_std": [
+              1.5663,
+              1.5773,
+              1.0857
+            ],
+            "worst_std": 1.0857,
+            "drift": 5.0,
+            "worst_dim": 1.6667,
+            "total": 29.7357
+          }
+        },
+        "model_rmse_mean": 117.11,
+        "parent_rmse_mean": 1044.78
+      },
+      "retention_summary": {
+        "mean": 0.8459,
+        "worst": 0.6514
+      }
+    }
+  },
+  "summary": {
+    "mean_avg": 0.6503,
+    "mean_worst": 0.5055,
+    "min_worst": 0.3658,
+    "mean_retention": 0.6503,
+    "proxy": {
+      "r20": {
+        "mean_total": 28.091,
+        "min_total": 27.035,
+        "max_total": 29.426,
+        "mean_stage1_std": 0.8562,
+        "min_stage1_std": 0.6959,
+        "min_stage_std": 0.4572
+      },
+      "r25": {
+        "mean_total": 28.315,
+        "min_total": 27.299,
+        "max_total": 29.517,
+        "mean_stage1_std": 0.9133,
+        "min_stage1_std": 0.7423,
+        "min_stage_std": 0.4877
+      },
+      "r30": {
+        "mean_total": 28.57,
+        "min_total": 27.601,
+        "max_total": 29.62,
+        "mean_stage1_std": 0.9785,
+        "min_stage1_std": 0.7953,
+        "min_stage_std": 0.5226
+      },
+      "r40": {
+        "mean_total": 29.162,
+        "min_total": 28.357,
+        "max_total": 29.736,
+        "mean_stage1_std": 1.1415,
+        "min_stage1_std": 0.9278,
+        "min_stage_std": 0.6097
+      }
+    },
+    "folds": [
+      "v1",
+      "v2",
+      "v3"
+    ]
+  }
+}

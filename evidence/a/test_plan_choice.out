@@ -1,0 +1,89 @@
+
+一、回答解析：四种形态都要认，认不准就不猜
+  ok   完整 JSON: status=json
+  ok   完整 JSON: plan=gentle
+  ok   代码块 JSON: status=json
+  ok   代码块 JSON: plan=step_decay
+  ok   前后夹散文: status=json
+  ok   前后夹散文: plan=short
+  ok   截断 JSON: status=plan_field
+  ok   截断 JSON: plan=balanced
+  ok   首行方案名: status=first_line
+  ok   首行方案名: plan=gentle
+  ok   只有方案名: status=first_line
+  ok   只有方案名: plan=standard
+  ok   大写与空格: status=first_line
+  ok   大写与空格: plan=standard
+  ok   全文唯一方案名: status=declared
+  ok   全文唯一方案名: plan=step_decay
+  ok   空文本: status=empty
+  ok   空文本: plan=None
+  ok   纯噪声: status=unparsed
+  ok   纯噪声: plan=None
+  ok   提到多个方案不猜: status=unparsed
+  ok   提到多个方案不猜: plan=None
+  ok   JSON 里是不存在的方案: status=unparsed
+  ok   JSON 里是不存在的方案: plan=None
+  ok   balanced_gain 不会被截成 balanced
+  ok   plan=xxx 形式也能认
+  ok   available 之外的方案不会被接受
+
+二、取正文：content 不是字符串时也要拼得出来
+  ok   分片列表被拼成 JSON
+  ok   text 属性对非 str 返回空
+  ok   content=None 时返回空串
+  ok   正常 str 走 text 属性
+
+三、偏好顺序与成本闸
+  ok   默认首选 standard
+  ok   顺序覆盖全部方案
+  ok   standard 被排除后首选 step_decay
+  ok   prefer 生效
+  ok   prefer 里的无效项被忽略
+  ok   成本闸挡住 long（20 epoch）
+  ok   balanced_gain（10 epoch）仍在候选
+  ok   A_PLAN_ALLOW_EXPENSIVE=1 时 long 可入选
+
+四、同阶段同父同数据的已完成轮次
+  ok   只取同条件且有决定的那一轮
+  ok   阶段不同不计入
+  ok   父不同不计入
+  ok   数据不同不计入
+  ok   缺采纳决定不计入
+  ok   无关历史返回空
+
+五、choose_plan 整轮决策
+  ok   垃圾回答回退到 standard
+  ok   回退原因带 parse status
+  ok   info 记录了原文
+  ok   首轮不提供 long
+  ok   首轮 attempt=1
+  ok   首轮未升级
+  ok   首行方案名被采纳
+  ok   理由来自第二行
+  ok   info.status=first_line
+  ok   点 long 不生效（成本闸）
+  ok   long 出现在 excluded 里
+  ok   prompt 要求首行方案名
+  ok   prompt 不再要求只输出 JSON
+  ok   崩类后升级到 balanced
+  ok   escalated=True
+  ok   attempt=2
+  ok   standard 被判为已试过
+  ok   prompt 里点名同一条件的方案
+  ok   无崩类时换 step_decay
+  ok   无崩类时不升级为 balanced
+  ok   数据变了时 standard 仍可用
+  ok   数据变了不触发升级
+  ok   数据变了从第 1 次尝试计数
+  ok   不同数据的拒绝不生成换方案指令
+  ok   跨阶段不触发升级
+  ok   跨阶段时 prompt 不点名上一轮
+  ok   standard 已在同父上跑过 → 换下一个
+  ok   max_tokens 不超过平台上限
+  ok   大预算下仍限 384
+  ok   A_PLAN_MODEL_CHOICE=0 时不采纳模型选择
+  ok   关闭时记录 model_choice_disabled
+
+============================================================
+全部通过：76 条检查

@@ -1,0 +1,152 @@
+{
+  "train_rows": 7032,
+  "bearings": [
+    "xjtu_Bearing1_1",
+    "xjtu_Bearing1_2",
+    "xjtu_Bearing1_3",
+    "xjtu_Bearing2_1",
+    "xjtu_Bearing2_2",
+    "xjtu_Bearing2_3",
+    "xjtu_Bearing3_1",
+    "xjtu_Bearing3_2",
+    "xjtu_Bearing3_3"
+  ],
+  "protocols": {
+    "selection_on_heldout": {
+      "pooled": {
+        "n": 7032,
+        "rmse": 932.032,
+        "mae": 696.253,
+        "bias": -528.644
+      },
+      "macro_rmse": 483.795,
+      "worst_rmse": 1098.309,
+      "best_rmse": 34.885
+    },
+    "selection_on_public_val": {
+      "pooled": {
+        "n": 7032,
+        "rmse": 1039.204,
+        "mae": 777.398,
+        "bias": -618.382
+      },
+      "macro_rmse": 517.585,
+      "worst_rmse": 1340.944,
+      "best_rmse": 40.609
+    }
+  },
+  "per_bearing": {
+    "selection_on_heldout": {
+      "xjtu_Bearing1_1": {
+        "n": 123,
+        "rmse": 34.885,
+        "mae": 28.959,
+        "bias": 28.66
+      },
+      "xjtu_Bearing1_2": {
+        "n": 161,
+        "rmse": 338.545,
+        "mae": 189.745,
+        "bias": 178.097
+      },
+      "xjtu_Bearing1_3": {
+        "n": 158,
+        "rmse": 253.852,
+        "mae": 169.485,
+        "bias": 169.485
+      },
+      "xjtu_Bearing2_1": {
+        "n": 491,
+        "rmse": 192.328,
+        "mae": 156.774,
+        "bias": -97.581
+      },
+      "xjtu_Bearing2_2": {
+        "n": 161,
+        "rmse": 485.052,
+        "mae": 294.672,
+        "bias": 286.536
+      },
+      "xjtu_Bearing2_3": {
+        "n": 533,
+        "rmse": 164.908,
+        "mae": 135.593,
+        "bias": -95.425
+      },
+      "xjtu_Bearing3_1": {
+        "n": 2538,
+        "rmse": 1049.815,
+        "mae": 856.766,
+        "bias": -756.362
+      },
+      "xjtu_Bearing3_2": {
+        "n": 2496,
+        "rmse": 1098.309,
+        "mae": 884.89,
+        "bias": -824.861
+      },
+      "xjtu_Bearing3_3": {
+        "n": 371,
+        "rmse": 736.46,
+        "mae": 688.177,
+        "bias": 686.63
+      }
+    },
+    "selection_on_public_val": {
+      "xjtu_Bearing1_1": {
+        "n": 123,
+        "rmse": 40.609,
+        "mae": 33.916,
+        "bias": 33.677
+      },
+      "xjtu_Bearing1_2": {
+        "n": 161,
+        "rmse": 376.005,
+        "mae": 211.925,
+        "bias": 201.229
+      },
+      "xjtu_Bearing1_3": {
+        "n": 158,
+        "rmse": 253.868,
+        "mae": 169.743,
+        "bias": 169.743
+      },
+      "xjtu_Bearing2_1": {
+        "n": 491,
+        "rmse": 196.91,
+        "mae": 159.188,
+        "bias": -113.234
+      },
+      "xjtu_Bearing2_2": {
+        "n": 161,
+        "rmse": 488.375,
+        "mae": 294.333,
+        "bias": 292.122
+      },
+      "xjtu_Bearing2_3": {
+        "n": 533,
+        "rmse": 175.145,
+        "mae": 146.551,
+        "bias": -119.458
+      },
+      "xjtu_Bearing3_1": {
+        "n": 2538,
+        "rmse": 1049.951,
+        "mae": 856.909,
+        "bias": -756.824
+      },
+      "xjtu_Bearing3_2": {
+        "n": 2496,
+        "rmse": 1340.944,
+        "mae": 1108.871,
+        "bias": -1071.115
+      },
+      "xjtu_Bearing3_3": {
+        "n": 371,
+        "rmse": 736.46,
+        "mae": 688.177,
+        "bias": 686.63
+      }
+    }
+  }
+}

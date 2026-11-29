@@ -1,0 +1,63 @@
+{
+  "as_shipped": {
+    "pooled": {
+      "n": 1679,
+      "rmse": 187.54,
+      "mae": 139.95,
+      "bias": -7.13
+    },
+    "bearings": {
+      "xjtu_Bearing1_4": {
+        "n": 122,
+        "rmse": 140.98,
+        "mae": 113.46,
+        "bias": 113.16
+      },
+      "xjtu_Bearing2_4": {
+        "n": 42,
+        "rmse": 129.56,
+        "mae": 104.85,
+        "bias": 104.85
+      },
+      "xjtu_Bearing3_4": {
+        "n": 1515,
+        "rmse": 192.13,
+        "mae": 143.06,
+        "bias": -19.93
+      }
+    }
+  },
+  "no_early_stop": {
+    "pooled": {
+      "n": 1679,
+      "rmse": 188.8,
+      "mae": 140.55,
+      "bias": -7.56
+    },
+    "bearings": {
+      "xjtu_Bearing1_4": {
+        "n": 122,
+        "rmse": 139.04,
+        "mae": 110.75,
+        "bias": 109.97
+      },
+      "xjtu_Bearing2_4": {
+        "n": 42,
+        "rmse": 124.43,
+        "mae": 99.95,
+        "bias": 99.95
+      },
+      "xjtu_Bearing3_4": {
+        "n": 1515,
+        "rmse": 193.7,
+        "mae": 144.08,
+        "bias": -20.0
+      }
+    }
+  },
+  "meta": {
+    "nodes": 1365,
+    "trees": 195,
+    "params": 6975
+  }
+}
