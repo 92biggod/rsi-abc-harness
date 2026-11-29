@@ -19,10 +19,15 @@ def decision_menu(choices, plans, evidence, group_count, history, anchored, ance
         elif name=='hold':
             detail='保留父模型，零步'
         else:
-            detail=f"曲线混合权重{plans[name]['weight']:.0%}"
-            if name=='vibration95':
+            if plans[name].get('restart'):
+                detail=f"相对误差目标后按分钟续训并重启输出层，曲线{plans[name]['restart']['weight']:.0%}"
+            elif plans[name].get('log_eps'):
+                detail='相对误差目标，拟合对数剩余寿命'
+            else:
+                detail=f"曲线混合权重{plans[name]['weight']:.0%}"
+            if plans[name].get('grouping') == 'vibration':
                 detail+='，振动分组和主频修正'
-            elif name=='curve95' and not group_count:
+            elif name.startswith('curve') and not group_count:
                 detail+='，振动分组'
         descriptors.append(f'{i} {name}（{detail}）')
     scope=f'{group_count}根训练轴承' if group_count else '匿名投影'

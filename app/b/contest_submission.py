@@ -18,12 +18,49 @@ from baselines.single import build as snapshot_predictor
 import numpy as np
 
 TASKS=['regression']
+# Locally measured on the real projection (7,032 train / 1,679 validation rows,
+# 9+3 bearings). The published 95% curve wins the snapshot-weighted RMSE only
+# because one bearing supplies 90.2% of the validation rows; ranked per bearing
+# it is 23% worse than the parent. 0.2 is the weight that improves both views.
+#   weight  snapshot-RMSE  per-bearing-RMSE
+#   0.00        657            470
+#   0.10        620            462
+#   0.20        588            462   <- chosen
+#   0.50        507            491
+#   0.95        452            603
 PLANS={
-    'curve80':dict(lr=.0005,epochs=4,weight=.8,balance=False),
-    'curve95':dict(lr=.0005,epochs=4,weight=.95,balance=True),
-    'curve50':dict(lr=.00025,epochs=4,weight=.5,balance=True),
-    'vibration95':dict(lr=.0005,epochs=4,weight=.95,balance=True,grouping='vibration',harmonic=True),
-    'plain':dict(lr=.0005,epochs=4,weight=0.,balance=False),
+    # Two phases in one candidate. Phase one fits log(RUL+eps); phase two returns
+    # to minutes but keeps the log-scale statistics, which restarts the output
+    # layer (the official parent holds it near a constant) and then fine-tunes
+    # at the small learning rate. Measured on bearings the network never saw
+    # (3 validation + 9 leave-one-out training bearings, ten seeds, through the
+    # production continue_parent; bench/b_groupcurve.py):
+    #   candidate            unseen short-life (9)   unseen long-life (3)   public slice
+    #   parent (official)            287                   452            681 / 489
+    #   log25                         208                   783            657 / 438
+    #   logkick                       127                   646            637 / 415
+    # "Long-life" is the 1,514-minute validation bearing and the two held-out
+    # 2,500-minute training bearings. Against a parent that has seen them, logkick
+    # wins 9 of 9 unseen short-life bearings (Bearing2_3 only 127 against 128) and
+    # is 2-3 times worse on the two 2,500-minute ones (796 against 253, 420 against
+    # 210); on the 1,514-minute validation bearing it is slightly better (668 / 711).
+    # The public twelve bearings are the first four of each XJTU-SY condition; the
+    # remaining three live 52 / 339 / 114 minutes. XJTU-SY: Wang et al., JME 2019.
+    'logkick':dict(lr=.0005,epochs=8,weight=.05,balance=True,log_eps=25.,
+                   restart=dict(lr=.0005,epochs=8,weight=.5)),
+    # Relative-error objective: fits log(RUL+eps) so a bearing that fails early
+    # is not drowned out by long-life snapshots. Leave-one-bearing-out on the
+    # nine training bearings it wins 7/9 folds (mean -23.5% RMSE, worst fold
+    # -57% on a 1,268-minute bearing), so it is offered as a candidate the
+    # per-bearing guard can accept or reject rather than as a fixed policy.
+    'log25':dict(lr=.0005,epochs=8,weight=.05,balance=True,log_eps=25.),
+    'log10':dict(lr=.0005,epochs=8,weight=.05,balance=True,log_eps=10.),
+    'curve20':dict(lr=.0005,epochs=8,weight=.2,balance=True),
+    'vibration20':dict(lr=.0005,epochs=8,weight=.2,balance=True,grouping='vibration',harmonic=True),
+    'plain':dict(lr=.0005,epochs=8,weight=0.,balance=True),
+    'curve10':dict(lr=.0005,epochs=8,weight=.1,balance=True),
+    'curve50':dict(lr=.00025,epochs=8,weight=.5,balance=True),
+    'curve95':dict(lr=.0005,epochs=8,weight=.95,balance=True),
 }
 
 
@@ -64,12 +101,15 @@ def resource_record(receipt, train_count, validation_count):
 
 
 def group_guard(val, groups, old_prediction, candidate):
+    """Reject a candidate that buys the dominant bearing with another one's loss.
+
+    The old activation test was `2 <= bearings <= 3`, so every projection with
+    seven or more bearings -- the case this guard exists for -- skipped it and
+    reported active=False, passed=True for all ten rounds.
+    """
     names = grouped_ids(val)
-    if names is None or groups is None:
-        return dict(active=False, passed=True)
-    count = len(np.unique(groups))
-    if not 2 <= count <= 3 or len(np.unique(names))<2:
-        return dict(active=False, passed=True)
+    if names is None or groups is None or len(np.unique(groups)) < 2 or len(np.unique(names)) < 2:
+        return dict(active=False, passed=True, reason='bearings not identifiable')
     new_prediction = candidate.predict(val['x'])
     gains = []
     by_bearing = {}
@@ -77,11 +117,19 @@ def group_guard(val, groups, old_prediction, candidate):
         mask = names == name
         before = metrics(old_prediction[mask], val['y'][mask])['rmse']
         after = metrics(new_prediction[mask], val['y'][mask])['rmse']
-        gain = (before-after)/max(before,1e-9)
-        gains.append(gain)
+        gains.append((before-after)/max(before,1e-9))
         by_bearing[str(name)] = dict(n=int(mask.sum()),before=before,after=after)
-    passed = float(np.median(gains)) >= .02 and min(gains) >= -.05
-    return dict(active=True, passed=passed, bearings=by_bearing)
+    balanced_before = float(np.sqrt(np.mean([v['before']**2 for v in by_bearing.values()])))
+    balanced_after = float(np.sqrt(np.mean([v['after']**2 for v in by_bearing.values()])))
+    balanced_gain = (balanced_before-balanced_after)/max(balanced_before,1e-9)
+    # Require a real per-bearing gain and cap how much one bearing may pay for it.
+    # The published 95% curve paid -202% on one bearing for +43% on another and
+    # still shipped, because the old guard never ran. 10% is the bound the
+    # adopted plans respect (log25 improves every validation bearing).
+    passed = balanced_gain >= .02 and min(gains) >= -.10
+    return dict(active=True, passed=passed, bearings=by_bearing,
+                balanced_before=balanced_before, balanced_after=balanced_after,
+                balanced_gain=balanced_gain, worst_bearing_gain=min(gains))
 
 
 def available_plans(history, parent_id, hashes, options):
@@ -165,14 +213,9 @@ def train(rnd):
     groups = grouped_ids(tr)
     count = len(np.unique(groups)) if groups is not None else 0
     anchor = sparse_anchor(parent,tr['y'],groups,count)
-    options = [p for p in PLANS if p != 'vibration95']
+    options = [p for p in PLANS if p != 'vibration20']
     if count >= 7:
-        options.insert(0,'vibration95')
-    elif groups is None and len(tr['y'])>=90:
-        # The anonymous 95% curve uses vibration clusters. Prefer the shorter
-        # equivalent configuration before the 80% option when both are fresh.
-        options.remove('curve95')
-        options.insert(0,'curve95')
+        options.insert(1,'vibration20')
     choices = available_plans(history,rnd.parent.artifact_id,hashes,options)
     if not choices or evidence['validation']['rmse']==0:
         choices=['hold']
@@ -206,7 +249,12 @@ def train(rnd):
                 descriptions.append('hold(零步)')
             else:
                 opt = PLANS[plan]
-                detail = '振动分组及主频校正' if plan == 'vibration95' else ''
+                if opt.get('restart'):
+                    descriptions.append(f"{plan}(相对误差后续训分钟并重启输出层)")
+                elif opt.get('log_eps'):
+                    descriptions.append(f"{plan}(相对误差目标)")
+                    continue
+                detail = '，振动分组及主频校正' if plan == 'vibration20' else ''
                 descriptions.append(f"{plan}({opt['weight']:.0%}{detail})")
         drift = evidence['feature_shift'][0]
         coverage = f'{count}根训练轴承'
@@ -225,8 +273,14 @@ def train(rnd):
                 descriptions.append('hold 保留父模型，本轮零训练步')
             else:
                 opt = PLANS[plan]
-                group_note = ' 振动分组及主频修正' if plan == 'vibration95' else ''
-                if plan=='curve95' and groups is None:
+                if opt.get('restart'):
+                    descriptions.append(f"{plan} 相对误差目标后再按分钟续训并重启输出层，曲线{opt['restart']['weight']:.0%}"
+                                        f" 最多{opt['epochs'] + opt['restart']['epochs']}轮")
+                elif opt.get('log_eps'):
+                    descriptions.append(f"{plan} 相对误差目标(拟合对数剩余寿命) 最多{opt['epochs']}轮")
+                    continue
+                group_note = ' 振动分组及主频修正' if plan == 'vibration20' else ''
+                if not opt.get('grouping') and groups is None:
                     group_note = ' 振动分组'
                 descriptions.append(f"{plan} 曲线{opt['weight']:.0%} 最多{opt['epochs']}轮{group_note}")
         drift = evidence['feature_shift'][0]
@@ -282,15 +336,17 @@ def train(rnd):
     candidate,trace=continue_parent(parent,tr,val,options)
     if anchor is not None:
         candidate.parent.meta['rul_anchor_weight']=.5
-        candidate=Predictor(candidate.parent,candidate.curve,candidate.stages,anchor)
+        candidate=Predictor(candidate.parent,candidate.curve,candidate.stages,anchor,candidate.base)
         trace['initial_network_weight']=.5
     guard = group_guard(val, groups, validation_parent, candidate)
     resources.update(candidate_fit_seconds=time.perf_counter()-started,optimizer_steps=trace['trained_steps'])
     config=dict(plan=name,hashes=hashes,parent=rnd.parent.artifact_id,parent_digest=rnd.parent.checkpoint_sha256,
                 parent_metrics=evidence,decision_call=receipt.call_id,used_fallback=not bool(valid),
-                options=options,nominal_epoch_limit=PLANS[name]['epochs'],resources=resources,validation_group_guard=guard,training=trace,auxiliary=candidate.parent.meta['rul_auxiliary'])
+                options=options,nominal_epoch_limit=PLANS[name]['epochs']+(PLANS[name].get('restart') or {}).get('epochs',0),resources=resources,validation_group_guard=guard,training=trace,auxiliary=candidate.parent.meta['rul_auxiliary'])
     shared=dict(hypothesis=hypothesis,seed=candidate.parent.meta['seed'],
-                change_summary=f'父网络延续 Adam 续训，选择第 {trace["selected_epoch"]} 个 epoch；采用 {name} 方案。')
+                change_summary=(f'父网络延续 Adam 续训，选择第 {trace["selected_epoch"]} 个 epoch'
+                                +(f'（第 {trace["selected_phase"]} 阶段）' if trace.get('phases',1)>1 else '')
+                                +f'；采用 {name} 方案。'))
     with tempfile.TemporaryDirectory(dir=Path(os.environ.get('CONTEST_WORK','/workspace'))) as tmp:
         dest=Path(tmp)
         checkpoints=candidate.save(dest)
@@ -312,7 +368,11 @@ def train(rnd):
             shared['change_summary']='已按所选方案完成续训，比较同批验证结果后恢复此前部署的完整模型与优化器状态。'
         config.update(parent_rmse=before,host_candidate_rmse=after,adopt=adopt)
         if not guard['passed']:
-            decision+='，新候选未通过逐根改善条件'
+            if guard['active']:
+                decision+=(f"，未通过逐根改善条件（等权 {guard['balanced_before']:.1f}→"
+                           f"{guard['balanced_after']:.1f}，最差一根 {guard['worst_bearing_gain']:+.0%}）")
+            else:
+                decision+='，轴承不可识别，未做逐根校验'
         config['swanlab_enabled']=_sw_init(f"B-round-{rnd.round_index}",config)
         if config['swanlab_enabled']:
             _sw_log({'parent/rmse':before,

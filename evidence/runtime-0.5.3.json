@@ -1,0 +1,125 @@
+{
+ "image": "zhixun-abc:0.5.3",
+ "image_id": "sha256:19b8058550f0e9a4d2da7af46806ac58aa6cbdc38a2769913687dc34701ca443",
+ "tar_sha256": "f26ef57b284fb2f04ec4ef3190b4db1b91cac377c5d8e878b5c860d5fc9857cc",
+ "loaded": "docker load -i harness-abc-0.5.3.tar -> Loaded image: zhixun-abc:0.5.3",
+ "inspect": {
+  "os": "linux",
+  "architecture": "amd64",
+  "user": "65534",
+  "entrypoint": [
+   "python3",
+   "/app/harness.py"
+  ],
+  "layers": 15,
+  "size_bytes": 85899196
+ },
+ "runtime": {
+  "docker_client": "29.0.0",
+  "docker_server": "29.5.2",
+  "colima": "0.10.3",
+  "lima": "2.3.0",
+  "vm_type": "vz",
+  "guest_arch": "aarch64",
+  "binfmt": [
+   "qemu-x86_64",
+   "qemu-i386"
+  ],
+  "network": "none"
+ },
+ "describe": {
+  "command": "docker run --rm --platform linux/amd64 --cpus=2 --memory=4g --network none zhixun-abc:0.5.3 describe",
+  "returncode": 0,
+  "payload": {
+   "protocol": "contest.harness.workspace.v2",
+   "model_access": "host_gateway_rpc",
+   "sdk": "contest_harness",
+   "sdk_version": "1.0.5",
+   "tasks": [
+    "classification",
+    "regression"
+   ]
+  }
+ },
+ "gates": {
+  "command": "docker run ... /bench/a_delivery.py --app /app/b --harness-dir /app",
+  "passed": true,
+  "fast_path": {
+   "atol": 1e-12,
+   "rtol": 1e-12,
+   "max_delta": {
+    "parent": 7.958078640513122e-13,
+    "logkick": 1.1368683772161603e-13,
+    "log25": 1.3642420526593924e-12,
+    "log10": 1.3642420526593924e-12,
+    "curve50": 4.547473508864641e-13,
+    "curve95": 1.7053025658242404e-13,
+    "vibration20": 7.958078640513122e-13
+   },
+   "max_rel": {
+    "parent": 5.30000138968061e-13,
+    "logkick": 4.4257901865592105e-16,
+    "log25": 2.616025405462022e-15,
+    "log10": 1.7686442712929323e-15,
+    "curve50": 1.3242154565316826e-15,
+    "curve95": 5.397902536514891e-16,
+    "vibration20": 2.6350367008432297e-15
+   }
+  },
+  "round_trip_passed": true,
+  "saved_files": [
+   "checkpoint.npz",
+   "curve.npz",
+   "stages.npz",
+   "base.npz"
+  ]
+ },
+ "ten_round_replay": {
+  "result": "第 1 轮采纳 logkick，第 2~10 轮全部拒绝",
+  "final": {
+   "plan": "logkick",
+   "aggregate_rmse": 636.9,
+   "balanced_rmse": 414.8,
+   "per_bearing": [
+    194,
+    181,
+    668
+   ]
+  },
+  "raw": "bench/b_rounds-image-053.txt"
+ },
+ "long_life_gate_proxy": {
+  "seeds": 1,
+  "gate": "p>400 & parent>1200 & parent>1.15p",
+  "ungated": {
+   "unseen12": 323.3,
+   "short_unseen": 134.2,
+   "long_unseen": 603.4
+  },
+  "gated": {
+   "unseen12": 257.1,
+   "short_unseen": 134.2,
+   "long_unseen": 458.6,
+   "per_bearing": {
+    "Bearing1_4": 194.3,
+    "Bearing2_4": 181.1,
+    "Bearing3_4": 667.6,
+    "Bearing1_1": 93.1,
+    "Bearing1_2": 64.5,
+    "Bearing1_3": 121.3,
+    "Bearing2_1": 137.6,
+    "Bearing2_2": 110.1,
+    "Bearing2_3": 133.3,
+    "Bearing3_1": 330.1,
+    "Bearing3_2": 276.4,
+    "Bearing3_3": 123.1
+   }
+  },
+  "public_unchanged": {
+   "val_aggregate": 636.9,
+   "val_balanced": 414.8
+  },
+  "raw": "bench/b_target_gate.json"
+ },
+ "note": "长寿命门只在候选 >400、父 >1200 且父 >1.15×候选时触发；公开验证集与 3_4 代理不触发。"
+}

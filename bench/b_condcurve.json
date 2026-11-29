@@ -1,0 +1,299 @@
+{
+ "seeds": 3,
+ "rows": [
+  {
+   "predictor": "parent",
+   "pub_aggregate": 681.1598326043112,
+   "pub_equal": 488.72157288864236,
+   "short": 286.79866666635843,
+   "long": 452.2079862672064,
+   "wins_vs_pooled": 2,
+   "worst_vs_pooled": -3.225800949242233,
+   "per_bearing": {
+    "Bearing1_4": 241.9807988305028,
+    "Bearing2_4": 390.81504161336534,
+    "Bearing3_4": 710.8130722393482,
+    "Bearing1_1": 119.2235509375549,
+    "Bearing1_2": 152.83744273112987,
+    "Bearing1_3": 482.53385854579494,
+    "Bearing2_1": 171.8146775660628,
+    "Bearing2_2": 404.1283897215028,
+    "Bearing2_3": 127.82697658561025,
+    "Bearing3_1": 253.15986943252238,
+    "Bearing3_2": 210.07390455288137,
+    "Bearing3_3": 222.25646148001246
+   }
+  },
+  {
+   "predictor": "network",
+   "pub_aggregate": 801.7936655898884,
+   "pub_equal": 487.9299894140214,
+   "short": 118.79494980868459,
+   "long": 706.1692110899861,
+   "wins_vs_pooled": 6,
+   "worst_vs_pooled": -1.1071860721944415,
+   "per_bearing": {
+    "Bearing1_4": 42.0849089201507,
+    "Bearing2_4": 11.734750411408656,
+    "Bearing3_4": 843.9894429331837,
+    "Bearing1_1": 37.57542133898659,
+    "Bearing1_2": 69.11378015096538,
+    "Bearing1_3": 80.42983002352803,
+    "Bearing2_1": 273.67015544620926,
+    "Bearing2_2": 85.66977746988618,
+    "Bearing2_3": 134.8536065108451,
+    "Bearing3_1": 779.3045127846204,
+    "Bearing3_2": 419.9894768267648,
+    "Bearing3_3": 109.65205232256078
+   }
+  },
+  {
+   "predictor": "pooled",
+   "pub_aggregate": 637.0416237412938,
+   "pub_equal": 414.83681547845333,
+   "short": 126.46233932097387,
+   "long": 646.9627662741167,
+   "wins_vs_pooled": 0,
+   "worst_vs_pooled": 0.0,
+   "per_bearing": {
+    "Bearing1_4": 194.15446969277426,
+    "Bearing2_4": 181.00852387334703,
+    "Bearing3_4": 667.6890792969604,
+    "Bearing1_1": 41.57174833152457,
+    "Bearing1_2": 58.46476206840962,
+    "Bearing1_3": 114.18755032281456,
+    "Bearing2_1": 129.87469832752208,
+    "Bearing2_2": 105.25366433945001,
+    "Bearing2_3": 127.3459678569318,
+    "Bearing3_1": 796.0427181239073,
+    "Bearing3_2": 419.74962435319827,
+    "Bearing3_3": 105.48252755106849
+   }
+  },
+  {
+   "predictor": "harmonic",
+   "pub_aggregate": 636.8391007506426,
+   "pub_equal": 409.5821231317315,
+   "short": 122.24869550488906,
+   "long": 597.2648896782625,
+   "wins_vs_pooled": 6,
+   "worst_vs_pooled": -0.16501383622239452,
+   "per_bearing": {
+    "Bearing1_4": 167.81240721186845,
+    "Bearing2_4": 169.43579989114687,
+    "Bearing3_4": 668.1340078669068,
+    "Bearing1_1": 39.36137911433541,
+    "Bearing1_2": 53.034471532649896,
+    "Bearing1_3": 80.31589382469643,
+    "Bearing2_1": 138.1612022659678,
+    "Bearing2_2": 113.367090299035,
+    "Bearing2_3": 148.35981454045785,
+    "Bearing3_1": 666.2671035637416,
+    "Bearing3_2": 424.10038854927745,
+    "Bearing3_3": 113.44307820450287
+   }
+  },
+  {
+   "predictor": "cur_harm",
+   "pub_aggregate": 636.8316718775543,
+   "pub_equal": 409.8336436455527,
+   "short": 119.37488926284533,
+   "long": 645.7904226039826,
+   "wins_vs_pooled": 6,
+   "worst_vs_pooled": -0.07605275781381304,
+   "per_bearing": {
+    "Bearing1_4": 168.9674954367215,
+    "Bearing2_4": 170.25663526635716,
+    "Bearing3_4": 668.0969316087222,
+    "Bearing1_1": 41.200347830036094,
+    "Bearing1_2": 52.61293948660185,
+    "Bearing1_3": 81.00306607827214,
+    "Bearing2_1": 137.90181669476715,
+    "Bearing2_2": 113.25849578247457,
+    "Bearing2_3": 128.85761618221858,
+    "Bearing3_1": 792.8328977398304,
+    "Bearing3_2": 419.759807529932,
+    "Bearing3_3": 106.01967446027055
+   }
+  },
+  {
+   "predictor": "cond0.5",
+   "pub_aggregate": 636.9515374671324,
+   "pub_equal": 418.5780110960358,
+   "short": 132.32563500063546,
+   "long": 646.7716624882889,
+   "wins_vs_pooled": 5,
+   "worst_vs_pooled": -0.16162085294623618,
+   "per_bearing": {
+    "Bearing1_4": 200.98543848277725,
+    "Bearing2_4": 199.90729451043933,
+    "Bearing3_4": 667.2814857605009,
+    "Bearing1_1": 41.57174833152457,
+    "Bearing1_2": 58.46476206840962,
+    "Bearing1_3": 114.18755032281456,
+    "Bearing2_1": 129.73085410185718,
+    "Bearing2_2": 122.26485134570876,
+    "Bearing2_3": 127.05157580040733,
+    "Bearing3_1": 795.962815831457,
+    "Bearing3_2": 419.66577745690887,
+    "Bearing3_3": 105.48252755106849
+   }
+  },
+  {
+   "predictor": "cond1",
+   "pub_aggregate": 636.9928319847002,
+   "pub_equal": 423.5863179500229,
+   "short": 139.84661037615217,
+   "long": 646.5961259771884,
+   "wins_vs_pooled": 4,
+   "worst_vs_pooled": -0.347200865716607,
+   "per_bearing": {
+    "Bearing1_4": 209.32916410535353,
+    "Bearing2_4": 222.8891860647247,
+    "Bearing3_4": 666.9166500048804,
+    "Bearing1_1": 41.57174833152457,
+    "Bearing1_2": 58.46476206840962,
+    "Bearing1_3": 114.18755032281456,
+    "Bearing2_1": 130.47453628003154,
+    "Bearing2_2": 141.79782771795223,
+    "Bearing2_3": 126.78112714552742,
+    "Bearing3_1": 795.8835428813645,
+    "Bearing3_2": 419.58457848567264,
+    "Bearing3_3": 105.48252755106849
+   }
+  },
+  {
+   "predictor": "cond_only",
+   "pub_aggregate": 510.5106684932235,
+   "pub_equal": 465.8605990118385,
+   "short": 315.98897424610726,
+   "long": 1030.7664501185611,
+   "wins_vs_pooled": 2,
+   "worst_vs_pooled": -4.779370942151572,
+   "per_bearing": {
+    "Bearing1_4": 436.67318569021194,
+    "Bearing2_4": 438.45888254961403,
+    "Bearing3_4": 517.8306966060552,
+    "Bearing1_1": 240.25855432165116,
+    "Bearing1_2": 193.39465558276797,
+    "Bearing1_3": 301.46993297036676,
+    "Bearing2_1": 299.63478570305716,
+    "Bearing2_2": 362.5960704608377,
+    "Bearing2_3": 110.21195662435105,
+    "Bearing3_1": 1187.9988103983371,
+    "Bearing3_2": 1227.9855944654578,
+    "Bearing3_3": 310.31958865124574
+   }
+  }
+ ],
+ "coverage": [
+  {
+   "fold": "val",
+   "bearing": "Bearing1_4",
+   "life": 121.0,
+   "n": 122,
+   "identified": 0.5573770491803278,
+   "condition": 0,
+   "curve_available": false
+  },
+  {
+   "fold": "val",
+   "bearing": "Bearing2_4",
+   "life": 41.0,
+   "n": 42,
+   "identified": 0.7380952380952381,
+   "condition": 1,
+   "curve_available": false
+  },
+  {
+   "fold": "val",
+   "bearing": "Bearing3_4",
+   "life": 1514.0,
+   "n": 1515,
+   "identified": 0.05742574257425743,
+   "condition": 0,
+   "curve_available": false
+  },
+  {
+   "fold": "Bearing1_1",
+   "bearing": "Bearing1_1",
+   "life": 122.0,
+   "n": 123,
+   "identified": 0.24390243902439024,
+   "condition": 0,
+   "curve_available": false
+  },
+  {
+   "fold": "Bearing1_2",
+   "bearing": "Bearing1_2",
+   "life": 160.0,
+   "n": 161,
+   "identified": 0.30434782608695654,
+   "condition": 0,
+   "curve_available": false
+  },
+  {
+   "fold": "Bearing1_3",
+   "bearing": "Bearing1_3",
+   "life": 157.0,
+   "n": 158,
+   "identified": 0.6645569620253164,
+   "condition": 0,
+   "curve_available": false
+  },
+  {
+   "fold": "Bearing2_1",
+   "bearing": "Bearing2_1",
+   "life": 490.0,
+   "n": 491,
+   "identified": 0.42973523421588594,
+   "condition": 0,
+   "curve_available": false
+  },
+  {
+   "fold": "Bearing2_2",
+   "bearing": "Bearing2_2",
+   "life": 160.0,
+   "n": 161,
+   "identified": 0.4906832298136646,
+   "condition": 0,
+   "curve_available": false
+  },
+  {
+   "fold": "Bearing2_3",
+   "bearing": "Bearing2_3",
+   "life": 532.0,
+   "n": 533,
+   "identified": 0.36397748592870544,
+   "condition": 0,
+   "curve_available": false
+  },
+  {
+   "fold": "Bearing3_1",
+   "bearing": "Bearing3_1",
+   "life": 2537.0,
+   "n": 2538,
+   "identified": 0.9487785657998424,
+   "condition": 2,
+   "curve_available": true
+  },
+  {
+   "fold": "Bearing3_2",
+   "bearing": "Bearing3_2",
+   "life": 2495.0,
+   "n": 2496,
+   "identified": 0.042868589743589744,
+   "condition": 0,
+   "curve_available": false
+  },
+  {
+   "fold": "Bearing3_3",
+   "bearing": "Bearing3_3",
+   "life": 370.0,
+   "n": 371,
+   "identified": 0.6307277628032345,
+   "condition": 2,
+   "curve_available": false
+  }
+ ]
+}

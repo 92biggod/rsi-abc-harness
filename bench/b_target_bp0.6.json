@@ -1,0 +1,195 @@
+{
+ "seeds": [
+  0
+ ],
+ "shared": {
+  "lr": 0.0005,
+  "epochs": 8,
+  "weight": 0.05,
+  "balance": true,
+  "balance_power": 0.6,
+  "distill": false,
+  "distill_threshold": 1200.0,
+  "distill_weight": 0.0
+ },
+ "candidates": {
+  "linear": {
+   "eps": null,
+   "power": 1.0,
+   "lr": 0.0005,
+   "epochs": 8
+  },
+  "kick": {
+   "eps": 25.0,
+   "power": 0.0,
+   "lr": 0.0005,
+   "epochs": 8,
+   "weight": 0.05,
+   "norm": "-",
+   "restart": {
+    "lr": 0.0005,
+    "epochs": 8,
+    "weight": 0.5
+   }
+  }
+ },
+ "blends": {},
+ "chains": "",
+ "long_life": 600.0,
+ "life": {
+  "Bearing1_4": 121.0,
+  "Bearing2_4": 41.0,
+  "Bearing3_4": 1514.0,
+  "Bearing1_1": 122.0,
+  "Bearing1_2": 160.0,
+  "Bearing1_3": 157.0,
+  "Bearing2_1": 490.0,
+  "Bearing2_2": 160.0,
+  "Bearing2_3": 532.0,
+  "Bearing3_1": 2537.0,
+  "Bearing3_2": 2495.0,
+  "Bearing3_3": 370.0
+ },
+ "short": [
+  "Bearing1_4",
+  "Bearing2_4",
+  "Bearing1_1",
+  "Bearing1_2",
+  "Bearing1_3",
+  "Bearing2_1",
+  "Bearing2_2",
+  "Bearing2_3",
+  "Bearing3_3"
+ ],
+ "rows": [
+  {
+   "candidate": "parent",
+   "val_aggregate": 681.1598326043113,
+   "val_balanced": 488.72157288864236,
+   "lobo_balanced": 266.0850193966183,
+   "unseen12": 335.87664716702346,
+   "short_unseen": 286.79866666635843,
+   "long_unseen": 452.2079862672064,
+   "per_bearing": {
+    "Bearing1_4": 241.9807988305028,
+    "Bearing2_4": 390.81504161336534,
+    "Bearing3_4": 710.8130722393482,
+    "Bearing1_1": 119.2235509375549,
+    "Bearing1_2": 152.83744273112987,
+    "Bearing1_3": 482.53385854579494,
+    "Bearing2_1": 171.8146775660628,
+    "Bearing2_2": 404.1283897215028,
+    "Bearing2_3": 127.82697658561025,
+    "Bearing3_1": 253.15986943252238,
+    "Bearing3_2": 210.07390455288137,
+    "Bearing3_3": 222.25646148001246
+   },
+   "per_bearing_bias": {
+    "Bearing1_4": 166.54097851074982,
+    "Bearing2_4": 326.26610784099495,
+    "Bearing3_4": -427.3932848508497,
+    "Bearing1_1": 50.49560095153026,
+    "Bearing1_2": 41.282834328226656,
+    "Bearing1_3": 336.9998508636183,
+    "Bearing2_1": -47.97181128843149,
+    "Bearing2_2": 199.1733737577084,
+    "Bearing2_3": -4.637386668599498,
+    "Bearing3_1": -67.9086832755556,
+    "Bearing3_2": 17.142794592376724,
+    "Bearing3_3": 19.82180126794401
+   },
+   "wins_vs_parent": 0,
+   "wins_vs_linear": 6,
+   "short_wins_vs_parent": 0,
+   "short_worst_vs_parent": 0.0,
+   "worst_vs_linear": -0.1866705044122665,
+   "mean_gain_vs_linear": 0.07649168894243834
+  },
+  {
+   "candidate": "linear",
+   "val_aggregate": 651.4890491654045,
+   "val_balanced": 458.56995738696617,
+   "lobo_balanced": 426.85538878477627,
+   "unseen12": 435.00085477550834,
+   "short_unseen": 289.1321185251429,
+   "long_unseen": 711.4146672181981,
+   "per_bearing": {
+    "Bearing1_4": 243.87236352606675,
+    "Bearing2_4": 329.8598095279535,
+    "Bearing3_4": 680.130865216426,
+    "Bearing1_1": 100.46895957577026,
+    "Bearing1_2": 161.4322605143169,
+    "Bearing1_3": 513.6630693681092,
+    "Bearing2_1": 157.8275665116974,
+    "Bearing2_2": 447.28113773145856,
+    "Bearing2_3": 120.65503727869277,
+    "Bearing3_1": 878.8558885475635,
+    "Bearing3_2": 532.3221013115718,
+    "Bearing3_3": 211.10064823250954
+   },
+   "per_bearing_bias": {
+    "Bearing1_4": 193.5056587745359,
+    "Bearing2_4": 254.28715884766999,
+    "Bearing3_4": -404.9030811936838,
+    "Bearing1_1": 11.278925052953698,
+    "Bearing1_2": 38.47232985468472,
+    "Bearing1_3": 365.2629598297313,
+    "Bearing2_1": 17.902382081764287,
+    "Bearing2_2": 246.17353140668206,
+    "Bearing2_3": -55.938543040580036,
+    "Bearing3_1": -776.8744363883479,
+    "Bearing3_2": -418.76283130821565,
+    "Bearing3_3": 3.6942618744481326
+   },
+   "wins_vs_parent": 6,
+   "wins_vs_linear": 0,
+   "short_wins_vs_parent": 5,
+   "short_worst_vs_parent": -0.10677979846873331,
+   "worst_vs_linear": 0.0,
+   "mean_gain_vs_linear": 0.0
+  },
+  {
+   "candidate": "kick",
+   "val_aggregate": 636.6783026949114,
+   "val_balanced": 414.68618236062986,
+   "lobo_balanced": 634.1250666214482,
+   "unseen12": 587.0069058779892,
+   "short_unseen": 133.52515187011755,
+   "long_unseen": 1151.0089190132228,
+   "per_bearing": {
+    "Bearing1_4": 194.3293479857977,
+    "Bearing2_4": 181.22300213069101,
+    "Bearing3_4": 667.2991964124151,
+    "Bearing1_1": 93.4726181297396,
+    "Bearing1_2": 64.82600317140654,
+    "Bearing1_3": 121.42370205756137,
+    "Bearing2_1": 131.03334924058356,
+    "Bearing2_2": 110.24100749562433,
+    "Bearing2_3": 132.98775883474227,
+    "Bearing3_1": 1323.088948224351,
+    "Bearing3_2": 1333.6461346616234,
+    "Bearing3_3": 123.13896561317424
+   },
+   "per_bearing_bias": {
+    "Bearing1_4": 191.86072755056412,
+    "Bearing2_4": 168.00887906870452,
+    "Bearing3_4": -513.6424755369319,
+    "Bearing1_1": 90.9659911580736,
+    "Bearing1_2": 39.74021380228421,
+    "Bearing1_3": 119.02131152864281,
+    "Bearing2_1": 26.317981431262883,
+    "Bearing2_2": 102.29106298200246,
+    "Bearing2_3": -109.37547506092193,
+    "Bearing3_1": -1105.227871890706,
+    "Bearing3_2": -1127.1785578003553,
+    "Bearing3_3": 67.86737383990743
+   },
+   "wins_vs_parent": 9,
+   "wins_vs_linear": 9,
+   "short_wins_vs_parent": 8,
+   "short_worst_vs_parent": -0.040373185590254934,
+   "worst_vs_linear": -1.505336771431609,
+   "mean_gain_vs_linear": 0.11093892589809336
+  }
+ ]
+}
