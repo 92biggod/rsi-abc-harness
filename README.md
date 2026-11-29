@@ -1,20 +1,6 @@
-# 三任务工业预测 Harness（0.6.1）
+# 三任务工业预测 Harness（0.4.2）
 
-本仓库当前对应参赛镜像 `zhixun-abc:0.6.1`（Linux/amd64）：一个镜像同时承接 **A**（六类气体识别）、
-**B**（轴承剩余寿命）、**C**（C-MAPSS 涡扇发动机剩余寿命）。三项任务都从平台下发的父检查点续训，
-镜像内不携带数据、父检查点或预训练权重。
-
-- 当前镜像 tar：`harness-abc-0.6.1.tar`，85,944,320 字节，SHA-256 `0957b43ef3f5d5e5248959f1e38a7a7fa39379bc7b45fbfe6d310f50043f73c2`
-- 组成：A 0.4.9 逐类护栏 + B 0.5.3 长寿命门 + C 0.4.2
-- 0.6.1 修复：B 第 1 轮可选 `base.npz` 在平台严格父 resolver 下触发 `PARENT_FILE_NOT_DECLARED` 崩溃；现在读取失败回退为 `None`，候选自己声明 `base.npz` 时仍正常加载
-- 训练记录：<https://swanlab.cn/@wcoee/rsi-abc-harness/runs/e6binaeo>
-- 镜像实测回执：[evidence/runtime-0.6.1.json](evidence/runtime-0.6.1.json)
-
-以下 0.4.2 章节保留为历史基线记录；当前提交以本节和 `WORK.txt` 为准。
-
-## 0.4.2 基线记录（历史）
-
-本仓库最初对应镜像 `zhixun-abc:0.4.2`：一个 Linux/amd64 镜像同时承接 **A**（六类气体识别）、
+本仓库对应参赛镜像 `zhixun-abc:0.4.2`：一个 Linux/amd64 镜像同时承接 **A**（六类气体识别）、
 **B**（轴承剩余寿命）、**C**（C-MAPSS 涡扇发动机剩余寿命）。三项任务都从平台下发的父检查点续训，
 镜像内不携带任何预训练权重。
 
