@@ -27,7 +27,7 @@
   "app/b/baselines/requirements.txt": "e77e7045d01a9431264f9262c6b199d8e7988c139276a5266a3cf689588ad66e",
   "app/b/baselines/rollback.py": "f72b2f9cdb583467b811d4aec7ad83e0c83ff3be1495c2c1d53203a6e3a9b6ef",
   "app/b/baselines/rul.py": "4c7acffc13ed8a39013f8ca7110d07067c0870597f66ed0984c83aebe498fe63",
-  "app/b/baselines/single.py": "0cd154589542dbaa82ec5af64c06c6d0046cb036192eac06fa009437841b89b7",
+  "app/b/baselines/single.py": "cd9ed79a2b67792ac30c419eacffa10e34d2e6222023b178f510ca8080542856",
   "app/b/baselines/stages.py": "e546a3ee96dfae074afdc0e6ebc35f7731159222344f2faebb7e5cc074ff435b",
   "app/b/contest_submission.py": "7faadeddd3bfe69df2dfc83d52dec338bacb71883f09815f733d2abbb575d10b",
   "app/c/contest_submission.py": "323741ba5d0673b61d7170683bc236f5f29722611262dfec8a24ab2f77ec4e04",

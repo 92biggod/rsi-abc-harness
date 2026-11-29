@@ -28,12 +28,14 @@ def network(model):
 
 def build(model):
     if getattr(model, 'gbdt', None) is not None:
-        gbdt=model.gbdt
         def predict_gbdt(values):
             x=np.asarray(values,dtype=np.float64)
             if x.ndim!=1 or len(x)!=len(model.parent.mean) or not np.isfinite(x).all():
                 raise ValueError('Invalid B snapshot')
-            return float(gbdt.predict(x[None,:])[0])
+            # Route through Predictor.predict so the parent MLP keeps its share of
+            # the blend. Calling gbdt.predict here would skip the blend entirely and
+            # turn the checkpoint shipped in the candidate back into dead weight.
+            return float(model.predict(x[None,:])[0])
         return predict_gbdt
     base_network=network(model.parent)
     anchor_network=network(model.anchor) if model.anchor is not None else None

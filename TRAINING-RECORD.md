@@ -1,4 +1,4 @@
-# 训练记录（0.4.7a-gbdt-w005）
+# 训练记录（0.4.7a-gbdt-w005b）
 
 本文件分两部分，**口径不同，不要混读**：
 
@@ -121,8 +121,8 @@ A 十轮合计 55.6 秒，B 十轮合计 39.5 秒。
 [evidence/a/README.md](evidence/a/README.md)：
 
 ```sh
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005 test_class_guard.py   # 71 条
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005 test_plan_choice.py   # 76 条
+docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_class_guard.py   # 71 条
+docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_plan_choice.py   # 76 条
 ```
 
 ---
@@ -313,17 +313,17 @@ B 的第 1、2 轮采纳候选，第 3 至 10 轮保留父模型。A 在同轮�
 
 ```sh
 # 从赛事平台取得 SDK 放到 sdk/，然后
-docker build --platform linux/amd64 -t zhixun-abc:0.4.7a-gbdt-w005 .
-docker run --rm --network none zhixun-abc:0.4.7a-gbdt-w005 describe
-docker save -o harness-abc-0.4.7a-gbdt-w005.tar zhixun-abc:0.4.7a-gbdt-w005
+docker build --platform linux/amd64 -t zhixun-abc:0.4.7a-gbdt-w005b .
+docker run --rm --network none zhixun-abc:0.4.7a-gbdt-w005b describe
+docker save -o harness-abc-0.4.7a-gbdt-w005b.tar zhixun-abc:0.4.7a-gbdt-w005b
 
 # 在正式最低资源限制下检查入口
-docker run --rm --network none --cpus=2 --memory=4g zhixun-abc:0.4.7a-gbdt-w005 describe
+docker run --rm --network none --cpus=2 --memory=4g zhixun-abc:0.4.7a-gbdt-w005b describe
 
 # 镜像内自检（ENTRYPOINT 是 python3 /app/harness.py，必须覆盖 entrypoint）
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005 test_class_guard.py
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005 test_plan_choice.py
-docker run --rm -w /app/b --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005 -c "import contest_submission"
+docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_class_guard.py
+docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_plan_choice.py
+docker run --rm -w /app/b --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b -c "import contest_submission"
 ```
 
 `describe` 可离线检查镜像入口与协议描述。十轮续训预检还需要赛事方提供的 baseline 数据包以及 SDK 测试桩。
@@ -338,7 +338,8 @@ C 镜像内固定使用 `OMP_NUM_THREADS=1 / OPENBLAS_NUM_THREADS=1 / MKL_NUM_TH
 |---|---|
 | 交付版回执 v7 | [evidence/receipts/trial-fb2c2573.json](evidence/receipts/trial-fb2c2573.json)，`fb2c2573…`，`costs.training_seconds` 2,435.4 秒，模型调用 43,897 token |
 | 对照组回执 v5 | [evidence/receipts/trial-2836cd99.json](evidence/receipts/trial-2836cd99.json)，`2836cd99…`，`BASELINE_CONTROL=1`，C 56.2259 |
-| 提交镜像 harness.tar（本版 0.4.7a-gbdt-w005） | 85,788,160 字节，SHA-256 `b5cbe1138a984fb508e3c52810a9371365dc827fae6efe3c8381ee5182747146` |
+| 提交镜像 harness.tar（本版 0.4.7a-gbdt-w005b） | 85,788,160 字节，SHA-256 `8fee7a1b5c03355d6788ff90526f6c9f65a298cb4f786e0a6e63f7f9d5405d1e` |
+| 提交镜像 harness.tar（0.4.7a-gbdt-w005，**已作废**：`single.py` 的 gbdt 分支直连 `gbdt.predict`，单快照路径父模型 0 次调用） | 85,788,160 字节，SHA-256 `b5cbe1138a984fb508e3c52810a9371365dc827fae6efe3c8381ee5182747146` |
 | 提交镜像 harness.tar（0.4.7a-gbdt-a0415，A=0.4.15 + 纯 GBDT，可回退） | 85,786,624 字节，SHA-256 `9c8bd8eef7a7cac6cd8d970082e5202363775796a1ca62d12dafe44b5919d011` |
 | 提交镜像 harness.tar（0.4.7a-gbdt，A=0.4.9，已被本版取代） | 85,765,632 字节，SHA-256 `e5c7cdd4b4f6ca787df0e66fa99a48593b378d4201a90ef72adc93b2d6f0545b` |
 | 提交镜像 harness.tar（0.4.2，历史） | 85,893,120 字节，SHA-256 `2d3673fd862f2986048cbc534590c854ba9aa901e52974cc6f7fc615431fcf25` |

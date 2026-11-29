@@ -1,18 +1,24 @@
-# 三任务工业预测 Harness（0.4.7a-gbdt-w005）
+# 三任务工业预测 Harness（0.4.7a-gbdt-w005b）
 
-本仓库对应参赛镜像 `zhixun-abc:0.4.7a-gbdt-w005`：一个 Linux/amd64 镜像同时承接 **A**（六类气体识别）、
+本仓库对应参赛镜像 `zhixun-abc:0.4.7a-gbdt-w005b`：一个 Linux/amd64 镜像同时承接 **A**（六类气体识别）、
 **B**（轴承剩余寿命）、**C**（C-MAPSS 涡扇发动机剩余寿命）。三项任务都从平台下发的父检查点续训，
 镜像内不携带任何预训练权重。
 
 - 官方 Harness SDK：`1.0.5`
 - 运行时依赖：`numpy==2.5.5`、`swanlab==0.10.6`（实验记录，离线落盘）
-- 提交镜像 `harness.tar`：85,788,160 字节，SHA-256 `b5cbe1138a984fb508e3c52810a9371365dc827fae6efe3c8381ee5182747146`
+- 提交镜像 `harness.tar`：85,788,160 字节，SHA-256 `8fee7a1b5c03355d6788ff90526f6c9f65a298cb4f786e0a6e63f7f9d5405d1e`
 - 源码清单：[evidence/source-sha256.json](evidence/source-sha256.json)，34 个文件，全部与镜像内文件逐字节一致
 
 > **本版与 0.4.2 的关系**：0.4.2 有完整的平台回执；本版在 0.4.2 之上换掉了 **B 的推理头**、
 > 把 **A 升级到 0.4.15**（逐类护栏 + epoch 级筛选 + 作用域隔离），**C 一个字没改**。
 > 本版尚未取得平台回执，B 与 A 的变化只有本地证据。
 > 下面把「平台回执」与「本地验证」分开列，不混写。
+>
+> **w005b 修的是什么**：w005 里 `app/b/baselines/single.py` 的 gbdt 分支直接调 `gbdt.predict()`，
+> 而加权写在 `rul.py` 的 `Predictor.predict()` 里。两条路径因此分叉——`Predictor.predict` 父模型调用 1 次，
+> `single.build` 父模型 **0 次**。平台若走单快照前向，候选包里那份父权重就又变成「附带未使用的检查点」。
+> w005b 把 `single.py` 改为走 `model.predict()`：实测 `single.build` 由 200.0（父 0 次）变为 195.0（父 1 次），
+> `w=0` 时仍短路为 200.0（父 0 次）。源码清单同步更新（`single.py` 哈希 `cd9ed79a…`）。
 >
 > **A 的版本溯源**：包内 A 是 **0.4.15**（`contest_submission.py` 749 行、`baselines/train.py`
 > 354 行、含 `baselines/guard.py`、三份测试合计 184 条）。相对 0.4.9 的关键差别有三处：
@@ -88,7 +94,7 @@ A 的护栏代码在 `app/a/contest_submission.py`，判据抽在 `app/a/baselin
 | 改动 | `app/a/baselines/train.py` | `61fcee30` → `b9adb760` |
 | 改动 | `app/b/contest_submission.py` | `a113f7e2` → `85961513` |
 | 改动 | `app/b/baselines/rul.py` | `34f92c0a` → `a46bbfab` |
-| 改动 | `app/b/baselines/single.py` | `d6c38ca3` → `0cd15458` |
+| 改动 | `app/b/baselines/single.py` | `d6c38ca3` → `cd9ed79a`（w005b：单快照路径改走 `Predictor.predict`，父权重不再被绕过） |
 | 新增 | `app/a/baselines/guard.py` | —（护栏判据，采纳与 epoch 筛选共用） |
 | 新增 | `app/a/test_class_guard.py` | —（71 条） |
 | 新增 | `app/a/test_guard_epoch.py` | —（37 条） |
@@ -180,9 +186,9 @@ sha256 bb5c616081de975d8f932a20cc00fd489e701e7585b69fdb52982bd669a305e6
 构建前请核对 SDK 的 SHA-256。[赛事平台 SDK 1.0.5 下载](https://rsi-index.115.zone/downloads/contest-harness-sdk-1.0.5.tar.gz)
 
 ```sh
-docker build --platform linux/amd64 -t zhixun-abc:0.4.7a-gbdt-w005 .
-docker run --rm --network none zhixun-abc:0.4.7a-gbdt-w005 describe
-docker save -o harness-abc-0.4.7a-gbdt-w005.tar zhixun-abc:0.4.7a-gbdt-w005
+docker build --platform linux/amd64 -t zhixun-abc:0.4.7a-gbdt-w005b .
+docker run --rm --network none zhixun-abc:0.4.7a-gbdt-w005b describe
+docker save -o harness-abc-0.4.7a-gbdt-w005b.tar zhixun-abc:0.4.7a-gbdt-w005b
 ```
 
 镜像入口为 `/app/harness.py`，分发逻辑在 `app/contest_submission.py`，三个任务的实现分别在
@@ -192,16 +198,16 @@ docker save -o harness-abc-0.4.7a-gbdt-w005.tar zhixun-abc:0.4.7a-gbdt-w005
 镜像内自检（注意 ENTRYPOINT 是 `python3 /app/harness.py`，跑测试必须覆盖 entrypoint）：
 
 ```sh
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005 test_class_guard.py   # 71 条
-docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005 test_plan_choice.py   # 76 条
-docker run --rm -w /app/b --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005 -c "import contest_submission"
+docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_class_guard.py   # 71 条
+docker run --rm -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_plan_choice.py   # 76 条
+docker run --rm -w /app/b --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b -c "import contest_submission"
 ```
 
 `test_guard_epoch.py`（37 条）需要公开数据，挂载 `packages/A` 并设置 `A_PACKAGES` 后才跑：
 
 ```sh
 docker run --rm --user root -e A_PACKAGES=/w/packages/A -v "$PWD":/w \
-  -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005 test_guard_epoch.py
+  -w /app/a --entrypoint python3 zhixun-abc:0.4.7a-gbdt-w005b test_guard_epoch.py
 ```
 
 ## 七、设计要点
