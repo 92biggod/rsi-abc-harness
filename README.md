@@ -6,7 +6,7 @@
 
 - 官方 Harness SDK：`1.0.5`
 - 运行时依赖：`numpy==2.5.5`、`swanlab==0.10.6`（实验记录，离线落盘）
-- 提交镜像 `harness.tar`：85,786,624 字节，SHA-256 `9c8bd8eef7a7cac6cd8d970082e5202363775796a1ca62d12dafe44b5919d011`
+- 提交镜像 `harness.tar`：85,788,160 字节，SHA-256 `b5cbe1138a984fb508e3c52810a9371365dc827fae6efe3c8381ee5182747146`
 - 源码清单：[evidence/source-sha256.json](evidence/source-sha256.json)，34 个文件，全部与镜像内文件逐字节一致
 
 > **本版与 0.4.2 的关系**：0.4.2 有完整的平台回执；本版在 0.4.2 之上换掉了 **B 的推理头**、
