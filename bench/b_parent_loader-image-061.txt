@@ -1,0 +1,3 @@
+official parent strict load: base= None
+candidate strict load: files= ['checkpoint.npz', 'base.npz'] base= True
+strict parent loader OK

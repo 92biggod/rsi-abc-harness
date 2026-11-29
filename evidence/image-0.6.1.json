@@ -1,0 +1,22 @@
+{
+  "tar": "harness-abc-0.6.1.tar",
+  "size": 85944320,
+  "sha256": "0957b43ef3f5d5e5248959f1e38a7a7fa39379bc7b45fbfe6d310f50043f73c2",
+  "ref": "zhixun-abc:0.6.1",
+  "architecture": "amd64",
+  "os": "linux",
+  "created": "2026-11-29T00:00:00Z",
+  "layers": 15,
+  "source_files": 29,
+  "source_sha256_manifest": "match",
+  "app_tree": "byte-identical",
+  "manifest": "sha256:89f4170af51f79d34189154dc49e25e6194c8646a90a8629807da6e429b582f3",
+  "config": "sha256:1ac5a4952318bf1f89ffda26502ec934d6f929a51733eaa606fdc068a344124f",
+  "layer": {
+    "digest": "sha256:67b37d02022b40e3b556e94875c1cd1b6058b0e874a4e9f3e76a40a111981621",
+    "size": 45257,
+    "diff_id": "sha256:00a765e8cb9272764578213821c8ada6b6f23075a4a9586406ecc865cc9df954"
+  },
+  "docker_runtime_tested_by_this_script": false,
+  "docker_runtime_receipt": "evidence/runtime-0.6.1.json"
+}

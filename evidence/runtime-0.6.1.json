@@ -1,0 +1,99 @@
+{
+ "image": "zhixun-abc:0.6.1",
+ "image_id": "sha256:89f4170af51f79d34189154dc49e25e6194c8646a90a8629807da6e429b582f3",
+ "tar_sha256": "0957b43ef3f5d5e5248959f1e38a7a7fa39379bc7b45fbfe6d310f50043f73c2",
+ "loaded": "docker load -i harness-abc-0.6.1.tar -> Loaded image: zhixun-abc:0.6.1",
+ "inspect": {
+  "os": "linux",
+  "architecture": "amd64",
+  "user": "65534",
+  "entrypoint": [
+   "python3",
+   "/app/harness.py"
+  ],
+  "layers": 15,
+  "size_bytes": 85918599
+ },
+ "runtime": {
+  "docker_client": "29.0.0",
+  "docker_server": "29.5.2",
+  "colima": "0.10.3",
+  "lima": "2.3.0",
+  "vm_type": "vz",
+  "guest_arch": "aarch64",
+  "binfmt": [
+   "qemu-x86_64",
+   "qemu-i386"
+  ],
+  "network": "none"
+ },
+ "describe": {
+  "command": "docker run --rm --platform linux/amd64 --cpus=2 --memory=4g --network none zhixun-abc:0.6.1 describe",
+  "returncode": 0,
+  "payload": {
+   "protocol": "contest.harness.workspace.v2",
+   "model_access": "host_gateway_rpc",
+   "sdk": "contest_harness",
+   "sdk_version": "1.0.5",
+   "tasks": [
+    "classification",
+    "regression"
+   ]
+  }
+ },
+ "b_gates": {
+  "passed": true,
+  "fast_path_max_rel": {
+   "parent": 5.30000138968061e-13,
+   "logkick": 4.4257901865592105e-16,
+   "log25": 2.616025405462022e-15,
+   "log10": 1.7686442712929323e-15,
+   "curve50": 1.3242154565316826e-15,
+   "curve95": 5.397902536514891e-16,
+   "vibration20": 2.6350367008432297e-15
+  },
+  "round_trip_passed": true,
+  "saved_files": [
+   "checkpoint.npz",
+   "curve.npz",
+   "stages.npz",
+   "base.npz"
+  ],
+  "raw": "bench/a_delivery-image-061.json"
+ },
+ "b_ten_rounds": {
+  "final": {
+   "plan": "logkick",
+   "aggregate_rmse": 636.9,
+   "balanced_rmse": 414.8,
+   "per_bearing": [
+    194,
+    181,
+    668
+   ]
+  },
+  "raw": "bench/b_rounds-image-061.txt"
+ },
+ "strict_parent_loader": {
+  "official_parent": "base=None",
+  "candidate": "base.npz loads",
+  "raw": "bench/b_parent_loader-image-061.txt"
+ },
+ "failure_fixed": {
+  "run": "2874b9764c511c7f311dff9a4c1620ce",
+  "stage": "B round 1",
+  "error": "PARENT_FILE_NOT_DECLARED: base.npz",
+  "cause": "Predictor.load unconditionally resolved optional base.npz",
+  "fix": "optional base resolve wrapped; strict resolver regression passes"
+ },
+ "a_guard": {
+  "source": "A 0.4.9",
+  "tests": "33/33",
+  "replay": "round 8 flips to reject",
+  "expected_delta": {
+   "A_mean": 0.071,
+   "total": 0.473
+  }
+ },
+ "note": "0.6.1 = 0.6.0 + strict parent loader fix; A/B/C code otherwise unchanged."
+}
