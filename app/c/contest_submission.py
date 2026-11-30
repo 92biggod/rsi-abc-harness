@@ -109,12 +109,73 @@ def flatten(inputs):
     return paths, values
 
 
+def _schema(inputs):
+    """结构校验探针：只走结构、不拼路径字符串，用于缓存同一 schema。"""
+    def walk(value, depth):
+        if depth > 16:
+            raise ValueError("input nesting exceeds limit")
+        if isinstance(value, dict):
+            children = []
+            for key in sorted(value):
+                if not isinstance(key, str) or "".join(ch for ch in key.lower() if ch.isalnum()) in _FORBIDDEN:
+                    raise ValueError("target-derived input field is not allowed")
+                children.append((key, walk(value[key], depth + 1)))
+            return ("d", tuple(children))
+        if isinstance(value, list):
+            return ("l", tuple(walk(child, depth + 1) for child in value))
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+            return ("v",)
+        raise ValueError("model inputs must contain finite numeric features only")
+    return walk(inputs, 0)
+
+
+def _extract(inputs, schema, values):
+    """按已缓存 schema 直接抽数值；结构或类型不符返回 False（调用方回退 flatten）。"""
+    kind = schema[0]
+    if kind == "v":
+        if isinstance(inputs, (int, float)) and not isinstance(inputs, bool) and math.isfinite(inputs):
+            values.append(float(inputs))
+            return True
+        return False
+    if kind == "d":
+        if not isinstance(inputs, dict) or len(inputs) != len(schema[1]):
+            return False
+        for key, child in schema[1]:
+            if key not in inputs or not _extract(inputs[key], child, values):
+                return False
+        return True
+    if kind == "l":
+        if not isinstance(inputs, list) or len(inputs) != len(schema[1]):
+            return False
+        for child_input, child_schema in zip(inputs, schema[1]):
+            if not _extract(child_input, child_schema, values):
+                return False
+        return True
+    return False
+
+
+_FLATTEN_CACHE = {"schema": None, "paths": None}
+
+
+def flatten_fast(inputs):
+    """同 flatten 语义的快捷路径：schema 一致时跳过逐特征 json.dumps。"""
+    cached = _FLATTEN_CACHE["schema"]
+    if cached is not None:
+        values = []
+        if _extract(inputs, cached, values) and len(values) == len(_FLATTEN_CACHE["paths"]):
+            return _FLATTEN_CACHE["paths"], values
+    paths, values = flatten(inputs)
+    _FLATTEN_CACHE["schema"] = _schema(inputs)
+    _FLATTEN_CACHE["paths"] = paths
+    return paths, values
+
+
 def collect_rows(rows):
     """把 {id, inputs, answer} 行流变成 (ids, x, y, paths)。"""
     ids, features, targets = [], [], []
     paths = None
     for row in rows:
-        current, values = flatten(row["inputs"])
+        current, values = flatten_fast(row["inputs"])
         if paths is None:
             paths = current
         elif current != paths:
@@ -720,8 +781,8 @@ def predict(sample, model_dir):
     if sample.task != "regression":
         raise RuntimeError("this submission implements regression only (task C)")
     state = _predict_state(model_dir)
-    paths, values = flatten(sample.inputs)
-    if paths != state["meta"]["paths"]:
+    paths, values = flatten_fast(sample.inputs)
+    if paths is not state["meta"]["paths"] and paths != state["meta"]["paths"]:
         raise RuntimeError("feature schema mismatch with checkpoint")
     value = predict_values(state, np.asarray([values], dtype=np.float64))[0]
     return {"outputs": {"value": float(max(0.0, value))}}

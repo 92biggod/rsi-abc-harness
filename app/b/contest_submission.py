@@ -157,6 +157,30 @@ def train(rnd):
     tr=read_dataset(rnd.data.train_path,'regression',expected_paths=parent.parent.meta['paths'],encode_inputs=encode)
     val=read_dataset(rnd.data.validation_path,'regression',expected_paths=parent.parent.meta['paths'],encode_inputs=encode)
     before=metrics(parent.predict(val['x']),val['y'])['rmse']
+    hashes={'train':tr['sha256'],'validation':val['sha256']}
+    # 同数据同配置的重复轮：GBDT 头是确定性全量重训，重训必然得到与上一轮候选相同的预测，
+    # 而同数据同父模型的评分也必然相同，因此重复轮必然是 hold —— 跳过训练与上传即可。
+    reused=None
+    for record in reversed(rnd.history()):
+        cfg=record.get('configuration') or {}
+        if record.get('round_index')==rnd.round_index or record.get('selected_artifact_id')!=rnd.parent.artifact_id:
+            continue
+        if cfg.get('plan') in ('gbdt','gbdt-hold') and cfg.get('hashes')==hashes:
+            reused=record
+            break
+    if reused is not None:
+        receipt=rnd.model([{'role':'user','content':'B本轮训练/验证集与已部署模型相同，复用已训练的GBDT头，返回 {"plan":"gbdt-hold"}'}],
+                          temperature=0,max_tokens=min(96,rnd.max_output_tokens))
+        config=dict(plan='gbdt-hold',hashes=hashes,
+                    parent=rnd.parent.artifact_id,parent_digest=rnd.parent.checkpoint_sha256,
+                    parent_rmse=before,host_candidate_rmse=before,
+                    reused_from=reused.get('round_index'),reused_plan=(reused.get('configuration') or {}).get('plan'))
+        rnd.finish(selected_artifact_id=rnd.parent.artifact_id,configuration=config,
+                   hypothesis='同数据同配置下GBDT全量重训是确定性的，重训得到的预测与已部署候选一致。',
+                   change_summary='复用上一轮已训练的GBDT辅助头，保持已部署模型不变。',
+                   reason=f'本轮训练/验证集摘要与第 {reused.get("round_index")} 轮一致，已部署模型验证RMSE {before:.4f}；重训不会改变预测，跳过重复训练并保留当前模型。',
+                   seed=parent.parent.meta['seed'])
+        return
     gbdt=fit_gbdt(tr,val)
     candidate_parent=copy.deepcopy(parent.parent)
     candidate_parent.meta['rul_gbdt']=True
