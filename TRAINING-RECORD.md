@@ -1,4 +1,9 @@
-# 训练记录（0.4.2）
+# 训练记录（0.4.2 —— 最终提交版 0.4.2-gbdt-opt 的 A/C 基线）
+
+> 本文件的逐轮回执来自 0.4.2 正式评测。最终提交版 `0.4.2-gbdt-opt` 的 A 逐字节未动、
+> C 仅改输入解析快路径（输出逐位一致），故 A/C 的训练记录直接适用；B 在最终版换成了 GBDT 头，
+> 其在线记录见下方 SwanLab 表中的 `wkgbyj`。周日 0.4.x 历史版本的记录见
+> [archive/sunday-0.4.x/](archive/sunday-0.4.x/)。
 
 SwanLab 记录（均为公开项目，未登录可直接打开）。下表内容于 2026-11-28 在未登录状态下逐页实测：
 
@@ -9,6 +14,7 @@ SwanLab 记录（均为公开项目，未登录可直接打开）。下表内容
 | [kvenydot](https://swanlab.cn/@sxb/rsi-abc-harness/runs/kvenydot) | ABC Harness 0.4.1 - local public，完成 | 图表 A 组 3 张（`A/promoted` 等） |
 | [abcbr12q](https://swanlab.cn/@sxb/rsi-abc-harness/runs/abcbr12q/chart) | B R12 local Qwen rounds，完成 | 标量组可见 `adopted` 曲线，3 个点，对应三轮 |
 | [jpc25 项目](https://swanlab.cn/@jpc25/cpu-b-rul-harness) | cpu-b-rul-harness，标注「公开」 | 4 个实验，全部完成 |
+| [wkgbyj](https://swanlab.cn/@jpc25/cpu-b-rul-harness/v1/wkgbyj/overview) | b-gbdt-stage-robust-20261129，2026-11-29 15:45 起 | 最终版 B 组 GBDT 头的在线记录（`gbdt_depth=2`、`train_rows=7032`、`validation_rows=1679`） |
 
 ---
 
